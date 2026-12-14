@@ -58,6 +58,7 @@ h2:first-child{margin-top:0}
 /* 3D에서 부품을 누르면 그 옆에 뜨는 고르기 창 (옆 목록의 같은 칸을 띄워 쓴다) */
 .popx{display:none;margin-left:auto;align-self:center;min-width:44px;min-height:44px;padding:0;font-size:22px;line-height:1;border:0;background:none}
 .sec.pop{position:fixed;z-index:30;width:min(360px,calc(100vw - 16px));max-height:min(70svh,560px);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border:2px solid var(--sel);border-radius:14px;padding:0 12px 12px;margin:0;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.subcard{border:1px solid var(--line);border-radius:10px;padding:8px;margin:8px 0;display:grid;grid-template-columns:96px 1fr;gap:8px;align-items:start}.subcard img{width:96px;height:96px;object-fit:cover;border-radius:8px;background:#eceef0}.subcard b{display:block}.subcard small{color:var(--mute)}.subcard pre{white-space:pre-wrap;font:inherit;font-size:12px;margin:4px 0}.subcard details summary{cursor:pointer;font-size:12px;color:var(--mute)}
 .sec.pop>summary{position:sticky;top:0;z-index:2;background:var(--bg);cursor:default;padding:4px 0}
 .sec.pop>summary::before{display:none}
 .sec.pop .popx{display:block}
@@ -101,6 +102,7 @@ h2:first-child{margin-top:0}
     <div class="views"><button data-v="iso">비스듬히</button><button data-v="top">윗면</button><button data-v="jack">잭 쪽</button><button data-v="left">왼쪽 옆</button></div>
   </div>
   <aside class="side">
+    <details class="sec" id="seclist" open hidden><summary><h2>제출 내역</h2><span class="cur" id="curlist"></span></summary><div id="sublist"></div></details>
     <details class="sec" id="seccase"><summary><h2>케이스 색</h2><i class="sw" id="swcase"></i><span class="cur" id="curcase"></span><button type="button" class="popx" aria-label="닫기">×</button></summary>
     <div class="now"><i id="nowsw"></i><div><b id="nowname"></b><span id="nowmeta"></span></div></div>
     <div id="chips"></div>
@@ -123,6 +125,7 @@ h2:first-child{margin-top:0}
     <p class="note" id="summsg" hidden></p>
     <label class="lbl" for="pastebox" style="display:block;margin-top:10px">결정 사항 붙여넣기</label><textarea id="pastebox" rows="3" style="width:100%;box-sizing:border-box;font:inherit;font-size:13px" placeholder="&quot;글자로 복사&quot;로 받은 결정 사항을 그대로 붙여넣고 적용을 누르세요"></textarea>
     <button type="button" class="file" id="applybtn">적용</button>
+    <div id="subbox" hidden style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px"><label class="lbl" for="subname" style="display:block">이름 (제출 내역에 공개돼요)</label><input id="subname" maxlength="40" autocomplete="nickname" style="width:100%;box-sizing:border-box;font:inherit;padding:6px 8px;margin:4px 0 8px"><button type="button" class="file" id="subbtn">이 결정으로 제출</button><p class="note" id="submsg" hidden></p></div>
     <img id="sumimg" alt="" hidden style="width:100%;border:1px solid var(--line);border-radius:8px;margin-top:6px">
     </details>
     <h2>그림 (UV 인쇄)</h2>
@@ -470,14 +473,14 @@ function cleanSide(k,src,flat=true,tpl=false){
  x.putImageData(img,0,0);return c;
 }
 // 그림 옮겨 보기: 올린 전개도 그림 전체를 윗면 가운데(전개도 66, 93.5mm) 기준으로 밀고 키운 뒤 다시 면별로 나눈다. 위(+) = 잭 쪽. 빈 자리는 투명(케이스 색)
-let netSrc=null,netFlat=true,netTpl=false,artSel=-1;const AP={x:0,y:0,s:100};
+let netSrc=null,netFlat=true,netTpl=false,artSel=-1,artFile=null;const AP={x:0,y:0,s:100};
 function applyNet(){if(!netSrc)return;const k=netSrc.width/NET.W,c=document.createElement("canvas");c.width=netSrc.width;c.height=netSrc.height;const x=c.getContext("2d"),cx=66*k,cy=93.5*k,sc=AP.s/100;
  x.translate(cx+AP.x*k,cy-AP.y*k);x.scale(sc,sc);x.drawImage(netSrc,-cx,-cy);splitNet(c,netFlat,netTpl);redraw()}
 let apT=0;
 // 받은 시안을 사이트에 넣어 둠: 누르면 그림과 그에 맞는 케이스 색이 바로 입혀진다 (PDF를 올리지 않아도 됨). 바탕은 투명 = 케이스 색
 const SIANS=[{f:"sian1",name:"시안 1 (입)",sku:"A-8212"},{f:"sian2",name:"시안 2 (김)",sku:"A-5819"}];
 $("#sians").innerHTML=SIANS.map((v,i)=>`<button type="button" class="file sian" data-i="${i}" aria-pressed="false" style="display:flex;align-items:center;gap:8px;flex:1"><img src="${v.f}_t.png" alt="" width="52" height="74" style="border-radius:6px;border:1px solid var(--line);background:#9cc"><span>${v.name}</span></button>`).join("")+`<button type="button" class="file sian" data-i="-1" aria-pressed="false">${"그림 없이"}</button>`;
-function loadSian(i,after){artSel=i;document.querySelectorAll(".sian").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.i===i));
+function loadSian(i,after){artSel=i;artFile=null;document.querySelectorAll(".sian").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.i===i));
  if(i<0){netSrc=null;for(const k in art)delete art[k];$("#pdfmsg").hidden=true;apSelect(false);redraw();if(after)after();return}
  const v=SIANS[i],im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext("2d").drawImage(im,0,0);
   const cc=ALL.find(q=>q[1]===v.sku);if(cc)pick(cc);netSrc=c;netFlat=false;netTpl=true;AP.x=0;AP.y=0;AP.s=100;applyNet();
@@ -488,7 +491,7 @@ setTimeout(()=>{if(!netSrc)loadSian(0)},1200);
 //  ① 가장자리에서 가장 많은 색 = 배경색  ② 배경색과 비슷한 픽셀을 투명하게(경계는 부드럽게)  ③ 배경색에 가장 가까운 Tayda 케이스 색 고르기
 //  ④ 그림 부분만 잘라 윗면 가운데(전개도 66, 93.5mm)에 폭 56 · 높이 70mm 안으로 맞춤. 이미 배경이 투명한 PNG는 ①~③을 건너뛴다.
 const IMGT={read:"그림 읽는 중…",fail:"그림을 읽지 못했어요. PNG나 JPG 파일인지 확인해 주세요.",bg:"배경색",cas:"케이스 색",nobg:"배경이 투명한 그림 (케이스 색은 그대로)",empty:"그림에서 배경이 아닌 부분을 찾지 못했어요."};
-function loadImg(file){const m=$("#pdfmsg");m.hidden=false;m.textContent=IMGT.read;const url=URL.createObjectURL(file),im=new Image();
+function loadImg(file){artFile=file;const m=$("#pdfmsg");m.hidden=false;m.textContent=IMGT.read;const url=URL.createObjectURL(file),im=new Image();
  im.onerror=()=>{URL.revokeObjectURL(url);m.textContent=IMGT.fail};
  im.onload=()=>{URL.revokeObjectURL(url);const sc=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight)),W=Math.max(1,Math.round(im.naturalWidth*sc)),Hh=Math.max(1,Math.round(im.naturalHeight*sc));
   const c=document.createElement("canvas");c.width=W;c.height=Hh;const x=c.getContext("2d");x.drawImage(im,0,0,W,Hh);const img=x.getImageData(0,0,W,Hh),d=img.data;
@@ -694,6 +697,33 @@ function readSummary(t){const o=JSON.parse(snap());let hit=0,art,apHit=0;o.PP=JS
 function applyPasted(t){const r=readSummary(t);if(!r)return null;const {o,art}=r,rest=()=>{applyState(o);histCommit();setTimeout(showSummary,300)};
  if((art===-1||art===0||art===1)&&art!==artSel)loadSian(art,rest);else rest();return art==="up"?"up":"ok"}
 $("#applybtn").addEventListener("click",()=>{const r=applyPasted($("#pastebox").value);sumMsg(r?PASTET[r]:PASTET.bad)});
+
+// ---- 제출: 이름 + 결정 사항 글 + 그 자리에서 찍은 렌더링 2장(비스듬히·윗면) + 올린 그림 원본을 Google Apps Script(사용자 계정의 시트·Drive)로 보낸다.
+//  제출 내역은 누구나 본다(이름·결정 사항·렌더링). 올린 그림 원본은 Drive에만 저장, 공개 안 함. 받는 쪽 코드: beppu-international-sounds/apps-script/Code.gs
+//  SUBMIT_URL 이 비어 있거나 Claude 아티팩트 안(바깥 주소로 못 보냄)이면 제출·내역 칸을 숨긴다
+const SUBMIT_URL="";
+const SUBT={need:"이름을 적어 주세요.",sending:"보내는 중…",ok:"제출했어요. 아래 제출 내역에 올라갔어요.",fail:"보내지 못했어요. 잠시 뒤 다시 눌러 주세요.",busy:"지금 제출이 많아요. 1분 뒤 다시 눌러 주세요.",big:"올린 그림이 너무 커요. 더 작은 그림으로 해 주세요.",empty:"아직 제출이 없어요.",load:"불러오는 중…",lfail:"제출 내역을 불러오지 못했어요.",apply:"이 결정 적용하기",show:"결정 사항 보기",n:"건"};
+const subOn=!!SUBMIT_URL&&!window.claude;
+function shot(v){const prev=cam.position.clone();view(v);R.render(S,cam);const w=900,h=Math.round(w*cv.height/cv.width),c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.fillStyle="#eceef0";x.fillRect(0,0,w,h);x.drawImage(cv,0,0,w,h);cam.position.copy(prev);ctl.update();return c.toDataURL("image/jpeg",.85)}
+function fileData(f){return new Promise((ok,no)=>{if(!f)return ok("");const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL(f.type==="image/png"?"image/png":"image/jpeg",.9))};im.onerror=()=>no(new Error("img"));im.src=u})}
+function subMsg(t){const m=$("#submsg");m.hidden=false;m.textContent=t}
+async function submitNow(){const name=$("#subname").value.trim();if(!name){subMsg(SUBT.need);return}
+ const b=$("#subbtn");b.disabled=true;subMsg(SUBT.sending);
+ try{showSummary();const art=await fileData(artFile);if(art.length>7.5e6){subMsg(SUBT.big);return}
+  const body=JSON.stringify({name,text:summaryText(),iso:shot("iso"),top:shot("top"),art,artName:artFile?artFile.name:""});
+  const r=await fetch(SUBMIT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body}).then(r=>r.json());
+  if(r&&r.ok){subMsg(SUBT.ok);loadList()}else subMsg(r&&r.error==="too many"||r&&r.error==="busy"?SUBT.busy:SUBT.fail)}
+ catch(e){subMsg(SUBT.fail)}finally{b.disabled=false}}
+function subCard(it){const d=document.createElement("div");d.className="subcard";
+ const im=document.createElement("img");im.alt="";im.loading="lazy";if(/^https:\/\//.test(it.iso||""))im.src=it.iso;let tried=0;im.onerror=()=>{const m=/[?&]id=([\w-]+)/.exec(im.src);if(!tried&&m){tried=1;im.src="https://lh3.googleusercontent.com/d/"+m[1]+"=w600"}else im.style.visibility="hidden"};d.append(im);
+ const r=document.createElement("div"),nb=document.createElement("b"),sm=document.createElement("small");nb.textContent=String(it.name||"");const t=new Date(it.time);sm.textContent=isNaN(t)?"":t.toLocaleString();r.append(nb,sm);
+ const det=document.createElement("details"),su=document.createElement("summary"),pre=document.createElement("pre");su.textContent=SUBT.show;pre.textContent=String(it.text||"");det.append(su,pre);
+ const ap=document.createElement("button");ap.type="button";ap.className="file";ap.textContent=SUBT.apply;ap.style.marginTop="4px";ap.addEventListener("click",()=>{const k=applyPasted(String(it.text||""));sumMsg(k?PASTET[k]:PASTET.bad)});
+ r.append(det,ap);d.append(r);return d}
+async function loadList(){const L=$("#sublist");if(!L.children.length)L.textContent=SUBT.load;
+ try{const r=await fetch(SUBMIT_URL).then(r=>r.json());L.textContent="";const items=(r&&r.items)||[];$("#curlist").textContent=items.length+SUBT.n;
+  if(!items.length){L.textContent=SUBT.empty;return}for(const it of items)L.append(subCard(it))}catch(e){L.textContent=SUBT.lfail}}
+if(subOn){$("#subbox").hidden=false;$("#seclist").hidden=false;$("#subbtn").addEventListener("click",submitNow);loadList()}
 function summaryText(){return SUMT.title+"\n"+summaryRows().map(r=>`${r[0]}: ${r[1]}`).join("\n")}
 function showSummary(){$("#sumbox").textContent=summaryRows().map(r=>`${r[0]}: ${r[1]}`).join("\n")}
 function sumMsg(t){const m=$("#summsg");m.hidden=false;m.textContent=t}
