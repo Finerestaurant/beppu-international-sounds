@@ -340,28 +340,53 @@ const ledMat=[ledOn],ledSel=[LEDC[0]];
 function setLed(i,c){ledSel[i]=c;ledMat[i].color.set(c[1]);ledMat[i].emissive.set(c[2]);
  $("#swled").style.background=ledSel[0][1];$("#curled").textContent=ledSel[0][0];
  document.querySelectorAll(`.ledchips[data-i="${i}"] .lchip`).forEach(b=>b.setAttribute("aria-pressed",b.dataset.n===c[0]));try{localStorage.setItem("p125led"+i,c[0])}catch(e){}}
-// LED 베젤: Tayda 실제 제품 [인용: 상품 페이지의 Mounting Hole]. 테 지름·높이는 [추정](도면을 못 봄). 케이스 모델의 구멍은 8mm 하나라, 더 작은 구멍은 케이스 색 마개로 메워 보여 준다
+// LED 베젤: 구멍 지름은 판매처 표기 [인용]. 케이스 모델의 구멍은 8mm 하나라, 더 작은 구멍은 케이스 색 마개로 메워 보여 준다
 const gold = new THREE.MeshStandardMaterial({color:0xc9a443,metalness:.75,roughness:.28});
 const BEZ=[
- // 도면 있음: 테 지름·높이는 Tayda 도면 [인용] (mech/vendor/bezel/A-6043.pdf, A-6044.pdf → mech/bezels.py 가 같은 치수로 STEP 을 만든다)
- {id:"mlh5",name:"クローム金属ホルダー 5mm（図面寸法）",sku:"A-6043",price:.45,hole:8,r:4.9,h:2.8,lr:2.5,mat:"chrome",sw:"#d8d8d8"},
- {id:"mlh3",name:"クローム金属ホルダー 3mm（図面寸法）",sku:"A-6044",price:.39,hole:6,r:3.75,h:3,lr:1.5,mat:"chrome",sw:"#d8d8d8",fill:1},
- // 도면 없음: 구멍 지름만 상품 페이지 [인용], 테 지름·높이는 商品写真을 보고 잡은 [추정]
- {id:"m5",name:"クローム金属ベゼル 5mm",sku:"A-660",price:.17,hole:7.7,r:4.7,h:2.6,lr:2.5,mat:"chrome",sw:"#d8d8d8"},
- {id:"g5",name:"ゴールド金属ベゼル 5mm",sku:"A-8170",price:.59,hole:7.7,r:4.7,h:2.6,lr:2.5,mat:"gold",sw:"#c9a443"},
- {id:"p5",name:"樹脂ベゼル 5mm（クロームめっき風）",sku:"A-773",price:.04,hole:7.7,r:4.7,h:2.6,lr:2.5,mat:"chrome",sw:"#d8d8d8"},
- {id:"m3",name:"クローム金属ベゼル 3mm（小さいLED）",sku:"A-661",price:.08,hole:5.7,r:3.6,h:2.4,lr:1.5,mat:"chrome",sw:"#d8d8d8",fill:1},
- {id:"n5",name:"ベゼルなし（5mm LEDのみ）",sku:"",price:0,hole:5,r:0,h:0,lr:2.5,sw:"transparent",fill:1},
+ // 종류(grp)마다 대표만. 자료 common/db/raw/led_bezels_2026-12-14.jsonl (LED 베젤 전수조사 75품목). 고정 링(retainer)은 렌즈 캡 뒤에 끼우는 부품이라 단독으로 안 넣음.
+ // 도면 치수 = 조사 자료의 숫자 [인용]. 나머지 테 지름·높이는 사진을 보고 잡은 [추정]. 값은 USD로 적힌 것만 보임.
+ // shape: cup(오목 컵) hump(볼록) flat(납작) clip(얇은 플라스틱 테, LED가 높이 솟음) lens(낮은 렌즈 캡, LED는 뒤) pipe(라이트 파이프 끝면) mlens(금속 테+렌즈) collar(칼라 원통) none
+ {id:"mlh5",grp:"mlh",name:"クローム金属ホルダー 5mm（図面寸法）",ven:"Tayda",sku:"A-6043",price:.45,hole:8,r:4.9,h:2.8,lr:2.5,mat:"chrome",shape:"cup",sw:"#d8d8d8"},
+ {id:"mlh3",grp:"mlh",name:"クローム金属ホルダー 3mm（図面寸法）",ven:"Tayda",sku:"A-6044",price:.39,hole:6,r:3.75,h:3,lr:1.5,mat:"chrome",shape:"cup",sw:"#d8d8d8",fill:1},
+ {id:"m5",grp:"cup",name:"クローム金属ベゼル 5mm",ven:"Tayda",sku:"A-660",price:.17,hole:7.7,r:4.7,h:2.6,lr:2.5,mat:"chrome",shape:"cup",sw:"#d8d8d8"},
+ {id:"g5",grp:"cup",name:"ゴールド金属ベゼル 5mm",ven:"Tayda",sku:"A-8170",price:.59,hole:7.7,r:4.7,h:2.6,lr:2.5,mat:"gold",shape:"cup",sw:"#c9a443"},
+ {id:"k5",grp:"cup",name:"黒 金属ベゼル 5mm",ven:"LoveMySwitches",sku:"LMS-266",price:.41,hole:8,r:4.7,h:2.6,lr:2.5,mat:"blackm",shape:"cup",sw:"#222"},
+ {id:"m3",grp:"cup",name:"クローム金属ベゼル 3mm（小さいLED）",ven:"Tayda",sku:"A-661",price:.08,hole:5.7,r:3.6,h:2.4,lr:1.5,mat:"chrome",shape:"cup",sw:"#d8d8d8",fill:1},
+ {id:"hc5",grp:"hump",name:"クローム 凸形ベゼル 5mm",ven:"LoveMySwitches",sku:"LMS-686",price:.70,hole:8,r:4.8,h:3.4,lr:2.5,mat:"chrome",shape:"hump",sw:"#d8d8d8"},
+ {id:"hg5",grp:"hump",name:"ゴールド 凸形ベゼル 5mm",ven:"LoveMySwitches",sku:"LMS-633",price:1.04,hole:8,r:4.8,h:3.4,lr:2.5,mat:"gold",shape:"hump",sw:"#c9a443"},
+ {id:"hk5",grp:"hump",name:"黒 凸形ベゼル 5mm",ven:"Musikding",sku:"LEDfa5auschw",price:0,hole:8,r:4.8,h:3.4,lr:2.5,mat:"blackm",shape:"hump",sw:"#222"},
+ {id:"f5",grp:"flat",name:"フラット金属ベゼル 5mm（Warp Pipe）",ven:"LoveMySwitches",sku:"LMS-486",price:1.26,hole:8,r:4.65,h:1.2,lr:2.5,mat:"chrome",shape:"flat",sw:"#d8d8d8"},
+ {id:"p5",grp:"plastic",name:"樹脂ベゼル 5mm（クロームめっき風）",ven:"Tayda",sku:"A-773",price:.04,hole:7.7,r:4.7,h:2.6,lr:2.5,mat:"chrome",shape:"cup",sw:"#d8d8d8"},
+ {id:"pk5",grp:"plastic",name:"黒 樹脂ベゼル 5mm",ven:"LoveMySwitches",sku:"LMS-370",price:.175,hole:8,r:4.7,h:2.4,lr:2.5,mat:"blackp",shape:"cup",sw:"#222"},
+ {id:"c5",grp:"clip",name:"樹脂クリップ 5mm（図面寸法）",ven:"VCC",sku:"4304MC",price:0,hole:6.45,r:3.69,h:.64,lr:2.5,mat:"blackp",shape:"clip",sw:"#222",fill:1},
+ {id:"l5",grp:"lens",name:"フレネルレンズキャップ 5mm（低いタイプ）",ven:"VCC",sku:"4742",price:0,hole:8,r:4.83,h:1.5,lr:2.5,mat:"lens",shape:"lens",sw:"#eef"},
+ {id:"lp5",grp:"pipe",name:"ライトパイプ 5mm（図面寸法）",ven:"VCC",sku:"LFC050CTP",price:.61,hole:3.96,r:2.5,h:1.3,lr:2,mat:"lens",shape:"pipe",sw:"#eef",fill:1},
+ {id:"ml5",grp:"mlens",name:"クロームベゼル＋レンズ 5mm",ven:"Musikding",sku:"LEDfasslinse",price:0,hole:8,r:4.8,h:2.6,lr:2.5,mat:"chrome",shape:"mlens",sw:"#d8d8d8"},
+ {id:"co5",grp:"collar",name:"黒カラーホルダー 5mm（図面寸法）",ven:"VCC",sku:"4999-003",price:0,hole:6.35,r:3.96,h:4.75,lr:2.5,mat:"blackp",shape:"collar",sw:"#222",fill:1},
+ {id:"hl8",grp:"prewired",name:"配線済み ハイランプ 16mm（LED・抵抗・電線付き）",ven:"LoveMySwitches",sku:"LMS-575",price:5.6,hole:16,r:8,h:4.5,lr:4,mat:"chrome",shape:"hump",sw:"#d8d8d8"},
+ {id:"n5",grp:"none",name:"ベゼルなし（5mm LEDのみ）",ven:"",sku:"",price:0,hole:5,r:0,h:0,lr:2.5,shape:"none",sw:"transparent",fill:1},
 ];
+const BEZG={mlh:"金属ホルダー（MLH形）",cup:"金属カップ形",hump:"金属凸形",flat:"金属フラット形",plastic:"樹脂＋ナット",clip:"樹脂クリップ＋リング",lens:"レンズキャップ",pipe:"ライトパイプ",mlens:"金属＋レンズ",collar:"ナイロンブッシュ＋カラー",prewired:"配線済み",none:"なし"};
 let bezSel=BEZ[0],ledGroup=null;
-function buildLed(){if(ledGroup)box.remove(ledGroup);const g=new THREE.Group(),B=bezSel;
+const bezBlackM=new THREE.MeshStandardMaterial({color:0x1c1c1e,roughness:.3,metalness:.7}),bezBlackP=new THREE.MeshStandardMaterial({color:0x151515,roughness:.55,metalness:0});
+function bezMat(B){const m=(B.mat==="gold"?gold:B.mat==="blackm"?bezBlackM:B.mat==="blackp"?bezBlackP:chrome).clone();m.side=THREE.DoubleSide;return m}
+function ledDome(g,r,y){const d=new THREE.Mesh(new THREE.SphereGeometry(r,24,12,0,Math.PI*2,0,Math.PI/2),ledMat[0]);d.position.y=y;g.add(d);return d}
+function ledBody(g,r,y0,y1){if(y1<=y0)return;const st=cyl(r,y1-y0,ledMat[0],24);st.position.y=(y0+y1)/2-(y1-y0)/2;g.add(st)}
+function lathe(g,pts,m){g.add(new THREE.Mesh(new THREE.LatheGeometry(pts.map(([x,y])=>new THREE.Vector2(x,y)),48),m))}
+function buildLed(){if(ledGroup)box.remove(ledGroup);const g=new THREE.Group(),B=bezSel,R=B.r,h=B.h,lr=B.lr,ri=lr+.15;
  if(B.fill){const f=cyl(4.15,.3,caseMat,40);f.position.y=-.13;g.add(f)}
- if(B.r){const hc=B.h*.4,ri=B.lr+.15,m=(B.mat==="gold"?gold:chrome).clone();m.side=THREE.DoubleSide;     // 테: 아래는 원통, 위는 원뿔로 좁아지고, 가운데는 LED가 들어앉는 구멍
-  const prof=[[ri,0],[B.r,0],[B.r,hc],[B.r*.72,B.h],[ri+.25,B.h],[ri,B.h-.5],[ri,0]].map(([x,y])=>new THREE.Vector2(x,y));
-  g.add(new THREE.Mesh(new THREE.LatheGeometry(prof,48),m));
-  const d=new THREE.Mesh(new THREE.SphereGeometry(B.lr,24,12,0,Math.PI*2,0,Math.PI/2),ledMat[0]);d.position.y=B.h-B.lr*.95;g.add(d);
-  const st=cyl(B.lr,B.h,ledMat[0],24);st.position.y=(B.h-B.lr*.95)/2-.2;st.scale.y=Math.max(.05,(B.h-B.lr*.95)/B.h);g.add(st)}
- else{const d=new THREE.Mesh(new THREE.SphereGeometry(B.lr,24,12,0,Math.PI*2,0,Math.PI/2),ledMat[0]);d.position.y=1.2;g.add(d);const st=cyl(B.lr,1.6,ledMat[0],24);st.position.y=.4;g.add(st)}
+ const S=B.shape;
+ if(S==="cup"){const m=bezMat(B),hc=h*.4;lathe(g,[[ri,0],[R,0],[R,hc],[R*.72,h],[ri+.25,h],[ri,h-.5],[ri,0]],m);   // 테: 아래 원통, 위 원뿔, 가운데 LED 구멍
+  ledDome(g,lr,h-lr*.95);ledBody(g,lr,0,h-lr*.95)}
+ else if(S==="hump"){const m=bezMat(B),pts=[[ri,0],[R,0]];for(let i=0;i<=8;i++){const a=i/8*Math.PI/2;pts.push([ri+.3+(R-ri-.3)*Math.cos(a),h*.55*Math.sin(a)])}pts.push([ri+.3,h*.55],[ri+.1,h],[ri,h],[ri,0]);lathe(g,pts,m);   // 둥글게 솟은 테, LED 머리가 테 위로 더 나옴
+  ledDome(g,lr,h);ledBody(g,lr,0,h)}
+ else if(S==="flat"){const m=bezMat(B);lathe(g,[[ri,0],[R,0],[R,h*.7],[R-.3,h],[ri,h],[ri,0]],m);ledDome(g,lr,h-lr*.6);ledBody(g,lr,0,h-lr*.6)}
+ else if(S==="clip"){const m=bezMat(B);lathe(g,[[ri-.05,0],[R,0],[R,h*.6],[R-.2,h],[ri-.05,h],[ri-.05,0]],m);ledBody(g,lr,0,3.2);ledDome(g,lr,3.2)}   // LED 몸통이 패널 위로 솟음 [추정 높이]
+ else if(S==="lens"){const m=bezMat(B);m.transparent=true;m.opacity=.35;lathe(g,[[0,0],[R,0],[R,h*.5],[R*.85,h],[0,h]],ledMat[0]);}   // 렌즈 면이 LED 빛으로 빛남, LED는 패널 뒤
+ else if(S==="pipe"){lathe(g,[[0,0],[R,0],[R,.6],[R*.8,h],[0,h]],ledMat[0])}   // 라이트 파이프 끝면 (테 0.6 포함 높이 1.3)
+ else if(S==="mlens"){const m=bezMat(B);lathe(g,[[ri,0],[R,0],[R,h*.4],[R*.75,h],[ri+.2,h],[ri+.2,h-.3],[ri,h-.3],[ri,0]],m);const L=cyl(ri+.2,.25,ledMat[0],32);L.position.y=h-.45;g.add(L)}   // LED는 렌즈 뒤에 숨음
+ else if(S==="collar"){const m=bezMat(B);lathe(g,[[ri,0],[R,0],[R,h],[ri,h],[ri,0]],m);ledDome(g,lr,h-lr*1.1);ledBody(g,lr,0,h-lr*1.1)}   // 칼라가 LED 머리를 감쌈
+ else{ledDome(g,lr,1.2);ledBody(g,lr,-.4,1.2)}
  g.userData.part="led";onFace(g,PP.led[0],PP.led[1],0);ledGroup=g}
 function setBez(B){bezSel=B;buildLed();$("#curbez").textContent=B.name;
  document.querySelectorAll(".bchip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===B.id));try{localStorage.setItem("p125bez",B.id)}catch(e){}}
@@ -656,7 +681,7 @@ for(const t of ["pointerup","click","change","wheel"])document.addEventListener(
 $("#undo").addEventListener("click",histUndo);
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==="z"){e.preventDefault();histUndo()}});
 $("#knobs").addEventListener("click",e=>{const b=e.target.closest(".kchip");if(!b)return;const K=KNOBS.find(k=>k.id===b.dataset.k);knobSel={k:K,c:K.cols.find(c=>c[1]===b.dataset.sku)};buildKnobs()});
-$("#bezlist").innerHTML=BEZ.map(B=>`<button type="button" class="file bchip" data-id="${B.id}" style="display:flex;align-items:center;gap:10px;text-align:left"><i style="width:18px;height:18px;border-radius:50%;flex:none;border:1px solid var(--line);background:${B.sw}"></i><span>${B.name}<small style="display:block;opacity:.65">${B.sku?`${B.sku} · $${B.price.toFixed(2)} · `:""}${BEZT.hole} ${B.hole}mm</small></span></button>`).join("");
+$("#bezlist").innerHTML=BEZ.map((B,i)=>`${i===0||BEZ[i-1].grp!==B.grp?`<div class="lbl" style="margin:10px 0 2px">${BEZG[B.grp]}</div>`:""}<button type="button" class="file bchip" data-id="${B.id}" style="display:flex;align-items:center;gap:10px;text-align:left"><i style="width:18px;height:18px;border-radius:50%;flex:none;border:1px solid var(--line);background:${B.sw}"></i><span>${B.name}<small style="display:block;opacity:.65">${B.sku?`${B.ven} ${B.sku} · ${B.price?`$${B.price.toFixed(2)} · `:""}`:""}${BEZT.hole} ${B.hole}mm</small></span></button>`).join("");
 $("#bezlist").addEventListener("click",e=>{const b=e.target.closest(".bchip");if(b)setBez(BEZ.find(B=>B.id===b.dataset.id))});
 {let bs=null;try{bs=localStorage.getItem("p125bez")}catch(e){}setBez(BEZ.find(B=>B.id===bs)||BEZ[0]);}
 document.querySelectorAll(".ledchips").forEach(el=>{const i=+el.dataset.i;
@@ -675,20 +700,20 @@ function summaryRows(){const K=knobSel.k,c=knobSel.c,kp=(c[3]||K.price).toFixed(
  return [[SUMT.pedal,"Beppu Wah · 125B · SENS / PEAK"],
   [SUMT.cas,`${cur[0]} · ${cur[1]} · $${cur[2].toFixed(2)} · ${FIN_KO[cur[4]]||cur[4]}`,cur[3]],
   [SUMT.knob,`${K.name} ${c[0]} · ${c[1]} · $${kp} · ${K.d}×${K.h}mm · ${SUMT.each}`,c[2]],
-  [SUMT.ledL,ledSel[0][0],ledSel[0][1]],[BEZT.row,`${bezSel.name}${bezSel.sku?` · ${bezSel.sku} · $${bezSel.price.toFixed(2)}`:""} · ${BEZT.hole} ${bezSel.hole}mm`],
+  [SUMT.ledL,ledSel[0][0],ledSel[0][1]],[BEZT.row,`${bezSel.name}${bezSel.sku?` · ${bezSel.ven} ${bezSel.sku}${bezSel.price?` · $${bezSel.price.toFixed(2)}`:""}`:""} · ${BEZT.hole} ${bezSel.hole}mm`],
   [SUMT.art,arts.length?arts.join(" / "):SUMT.none],
   ...(netSrc?[[SUMT.artpos,`${SUMT.apx} ${AP.x>0?"+":""}${AP.x} mm · ${SUMT.apy} ${AP.y>0?"+":""}${AP.y} mm · ${SUMT.aps} ${AP.s} %`]]:[]),
   ...(Object.keys(PP).some(k=>PP[k][0]!==PP0[k][0]||PP[k][1]!==PP0[k][1])?[[PPOS,Object.keys(PP).filter(k=>PP[k][0]!==PP0[k][0]||PP[k][1]!==PP0[k][1]).map(k=>`${PNAME[k]} ${PP[k][0]}, ${PP[k][1]}`).join(" · ")]]:[]),
   ...(ledWire()?[[LEDT.row,LEDT.wire]]:[]),
   [SUMT.date,new Date().toLocaleDateString()]];}
 // 결정 사항 글 읽기: "글자로 복사"로 받은 글(한국어판·일본어판 어느 쪽이든)을 줄마다 읽어 고른 것·옮긴 것을 되돌린다. 올린 그림 파일 자체는 글에 없다
-const RD={"lab": {"cas": ["\ucf00\uc774\uc2a4 \uc0c9", "\u30b1\u30fc\u30b9\u306e\u8272"], "knob": ["\ub178\ube0c", "\u30ce\u30d6"], "led": ["LED (\uc704\ucabd \uac00\uc6b4\ub370, \ucf1c\uc9d0 \ud45c\uc2dc)", "LED\uff08\u4e0a\u90e8\u4e2d\u592e\u3001ON\u8868\u793a\uff09"], "art": ["\uc62c\ub9b0 \uadf8\ub9bc", "\u30a2\u30c3\u30d7\u30ed\u30fc\u30c9\u3057\u305f\u30a4\u30e9\u30b9\u30c8"], "artpos": ["\uadf8\ub9bc \uc62e\uae40", "\u30a4\u30e9\u30b9\u30c8\u306e\u79fb\u52d5"], "bez": ["LED \ubca0\uc824", "LED\u30d9\u30bc\u30eb"], "pp": ["\ubd80\ud488 \uc790\ub9ac (\uc717\uba74 \uac00\uc6b4\ub370\uc5d0\uc11c \uc624\ub978\ucabd, \uc704 mm)", "\u90e8\u54c1\u306e\u4f4d\u7f6e\uff08\u4e0a\u9762\u4e2d\u592e\u304b\u3089\u53f3\u30fb\u4e0a mm\uff09"]}, "none": ["\uc5c6\uc74c", "\u306a\u3057"], "led": [["\ube68\uac15", "\uc8fc\ud669", "\ub178\ub791", "\ucd08\ub85d", "\ud30c\ub791", "\ud770\uc0c9"], ["\u8d64", "\u30aa\u30ec\u30f3\u30b8", "\u9ec4", "\u7dd1", "\u9752", "\u767d"]], "bez": [["\ud06c\ub86c \uae08\uc18d \ud640\ub354 5mm (\ub3c4\uba74 \uce58\uc218)", "\ud06c\ub86c \uae08\uc18d \ud640\ub354 3mm (\ub3c4\uba74 \uce58\uc218)", "\ud06c\ub86c \uae08\uc18d \ubca0\uc824 5mm", "\uae08\uc0c9 \uae08\uc18d \ubca0\uc824 5mm", "\ud50c\ub77c\uc2a4\ud2f1 \ubca0\uc824 5mm (\ud06c\ub86c\uc0c9 \ub3c4\uae08)", "\ud06c\ub86c \uae08\uc18d \ubca0\uc824 3mm (\uc791\uc740 LED)", "\ubca0\uc824 \uc5c6\uc74c (5mm LED\ub9cc)"], ["\u30af\u30ed\u30fc\u30e0\u91d1\u5c5e\u30db\u30eb\u30c0\u30fc 5mm\uff08\u56f3\u9762\u5bf8\u6cd5\uff09", "\u30af\u30ed\u30fc\u30e0\u91d1\u5c5e\u30db\u30eb\u30c0\u30fc 3mm\uff08\u56f3\u9762\u5bf8\u6cd5\uff09", "\u30af\u30ed\u30fc\u30e0\u91d1\u5c5e\u30d9\u30bc\u30eb 5mm", "\u30b4\u30fc\u30eb\u30c9\u91d1\u5c5e\u30d9\u30bc\u30eb 5mm", "\u6a39\u8102\u30d9\u30bc\u30eb 5mm\uff08\u30af\u30ed\u30fc\u30e0\u3081\u3063\u304d\u98a8\uff09", "\u30af\u30ed\u30fc\u30e0\u91d1\u5c5e\u30d9\u30bc\u30eb 3mm\uff08\u5c0f\u3055\u3044LED\uff09", "\u30d9\u30bc\u30eb\u306a\u3057\uff085mm LED\u306e\u307f\uff09"]], "sian": [["\uc2dc\uc548 1 (\uc785)", "\uc2dc\uc548 2 (\uae40)"], ["\u68481\uff08\u53e3\uff09", "\u68482\uff08\u6e6f\u6c17\uff09"]], "part": {"k0": ["\uc67c\ucabd \ub178\ube0c", "\u5de6\u306e\u30ce\u30d6"], "k1": ["\uc624\ub978\ucabd \ub178\ube0c", "\u53f3\u306e\u30ce\u30d6"], "led": ["LED", "LED"], "sw": ["\ud48b\uc2a4\uc704\uce58", "\u30d5\u30c3\u30c8\u30b9\u30a4\u30c3\u30c1"]}},PASTET={ok:"適用しました。",bad:"読み取れる決定事項がありません。「テキストをコピー」で得た文をそのまま貼り付けてください。",up:"適用しました。アップロードした絵のファイルは文に入りません。絵をもう一度アップロードしてください。"};
+const RD={"lab": {"cas": ["\ucf00\uc774\uc2a4 \uc0c9", "\u30b1\u30fc\u30b9\u306e\u8272"], "knob": ["\ub178\ube0c", "\u30ce\u30d6"], "led": ["LED (\uc704\ucabd \uac00\uc6b4\ub370, \ucf1c\uc9d0 \ud45c\uc2dc)", "LED\uff08\u4e0a\u90e8\u4e2d\u592e\u3001ON\u8868\u793a\uff09"], "art": ["\uc62c\ub9b0 \uadf8\ub9bc", "\u30a2\u30c3\u30d7\u30ed\u30fc\u30c9\u3057\u305f\u30a4\u30e9\u30b9\u30c8"], "artpos": ["\uadf8\ub9bc \uc62e\uae40", "\u30a4\u30e9\u30b9\u30c8\u306e\u79fb\u52d5"], "bez": ["LED \ubca0\uc824", "LED\u30d9\u30bc\u30eb"], "pp": ["\ubd80\ud488 \uc790\ub9ac (\uc717\uba74 \uac00\uc6b4\ub370\uc5d0\uc11c \uc624\ub978\ucabd, \uc704 mm)", "\u90e8\u54c1\u306e\u4f4d\u7f6e\uff08\u4e0a\u9762\u4e2d\u592e\u304b\u3089\u53f3\u30fb\u4e0a mm\uff09"]}, "none": ["\uc5c6\uc74c", "\u306a\u3057"], "led": [["\ube68\uac15", "\uc8fc\ud669", "\ub178\ub791", "\ucd08\ub85d", "\ud30c\ub791", "\ud770\uc0c9"], ["\u8d64", "\u30aa\u30ec\u30f3\u30b8", "\u9ec4", "\u7dd1", "\u9752", "\u767d"]], "sian": [["\uc2dc\uc548 1 (\uc785)", "\uc2dc\uc548 2 (\uae40)"], ["\u68481\uff08\u53e3\uff09", "\u68482\uff08\u6e6f\u6c17\uff09"]], "part": {"k0": ["\uc67c\ucabd \ub178\ube0c", "\u5de6\u306e\u30ce\u30d6"], "k1": ["\uc624\ub978\ucabd \ub178\ube0c", "\u53f3\u306e\u30ce\u30d6"], "led": ["LED", "LED"], "sw": ["\ud48b\uc2a4\uc704\uce58", "\u30d5\u30c3\u30c8\u30b9\u30a4\u30c3\u30c1"]}},PASTET={ok:"適用しました。",bad:"読み取れる決定事項がありません。「テキストをコピー」で得た文をそのまま貼り付けてください。",up:"適用しました。アップロードした絵のファイルは文に入りません。絵をもう一度アップロードしてください。"};
 function readSummary(t){const o=JSON.parse(snap());let hit=0,art,apHit=0;o.PP=JSON.parse(JSON.stringify(PP0));const num=v=>(v.match(/[-+]?\d+(?:\.\d+)?/g)||[]).map(Number),sku=v=>(v.match(/A-\d+/)||[])[0];
  for(const line of String(t).split(/\r?\n/)){const i=line.search(/[:：] /);if(i<0)continue;const L=line.slice(0,i).trim(),v=line.slice(i+2).trim(),is=f=>RD.lab[f].includes(L);
   if(is("cas")){const c=ALL.find(q=>q[1]===sku(v))||ALL.find(q=>v.startsWith(q[0]+" "));if(c){o.cs=c[1];hit++}}
   else if(is("knob")){const k=sku(v);if(k&&KNOBS.some(K=>K.cols.some(c=>c[1]===k))){o.kn=k;hit++}}
   else if(is("led")){for(const n of RD.led){const j=n.indexOf(v);if(j>=0){o.led=LEDC[j][0];hit++}}}
-  else if(is("bez")){const k=sku(v);let B=k&&BEZ.find(b=>b.sku===k);if(!B)for(const n of RD.bez){const j=n.findIndex(x=>v.startsWith(x));if(j>=0)B=BEZ[j]}if(B){o.bez=B.id;hit++}}
+  else if(is("bez")){const B=[...BEZ].filter(b=>b.sku).sort((a,b)=>b.sku.length-a.sku.length).find(b=>v.includes(" "+b.sku))||BEZ.find(b=>v.startsWith(b.name));if(B){o.bez=B.id;hit++}}
   else if(is("art")){art="up";if(RD.none.includes(v))art=-1;else for(const n of RD.sian){const j=n.findIndex(x=>v.includes(x));if(j>=0)art=j}hit++}
   else if(is("artpos")){const n=num(v);if(n.length>=3){o.AP={x:n[0],y:n[1],s:n[2]};apHit=1;hit++}}
   else if(is("pp")){for(const seg of v.split(" · "))for(const k in RD.part)for(const n of RD.part[k])if(seg.startsWith(n+" ")){const p=num(seg.slice(n.length));if(p.length>=2){o.PP[k]=[p[0],p[1]];hit++}}}}
