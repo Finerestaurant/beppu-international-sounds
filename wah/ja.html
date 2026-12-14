@@ -61,7 +61,12 @@ h2:first-child{margin-top:0}
 .sec.pop{position:fixed;z-index:30;width:min(360px,calc(100vw - 16px));max-height:min(70svh,560px);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border:2px solid var(--sel);border-radius:14px;padding:0 12px 12px;margin:0;box-shadow:0 10px 30px rgba(0,0,0,.28)}
 .subcard{border:1px solid var(--line);border-radius:10px;padding:8px;margin:8px 0;display:grid;grid-template-columns:96px 1fr;gap:8px;align-items:start}.subcard img{width:96px;height:96px;object-fit:cover;border-radius:8px;background:#eceef0}.subcard b{display:block}.subcard small{color:var(--mute)}.subcard pre{white-space:pre-wrap;font:inherit;font-size:12px;margin:4px 0}.subcard details summary{cursor:pointer;font-size:12px;color:var(--mute)}
 @media(max-width:560px){.cap h1{font-size:18px!important;white-space:nowrap}}
-#subfab{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:2;background:var(--sel);color:#fff;border:0;border-radius:10px;padding:10px 20px;font:inherit;font-weight:700;font-size:15px;min-height:44px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+#fabs{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:2;display:flex;gap:8px}
+@media(max-width:560px){#fabs{bottom:calc(66px + env(safe-area-inset-bottom,0px))}#subpop{bottom:calc(126px + env(safe-area-inset-bottom,0px))}}   /* 휴대폰: 보기 버튼 줄과 겹치지 않게 한 줄 위로 */
+#savefab{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;font-size:15px;min-height:44px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+#savemodal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:12px}#savemodal[hidden]{display:none}
+.savebox{background:var(--bg);border-radius:14px;padding:12px;max-width:min(560px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:8px}.savebox img{width:100%;height:auto;border:1px solid var(--line);border-radius:8px}.saverow{display:flex;gap:8px}.saverow a{text-decoration:none;display:inline-flex;align-items:center}
+#subfab{position:static;z-index:2;background:var(--sel);color:#fff;border:0;border-radius:10px;padding:10px 20px;font:inherit;font-weight:700;font-size:15px;min-height:44px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.2)}
 #subpop{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:3;width:min(320px,calc(100% - 32px));box-sizing:border-box;background:var(--bg);border:2px solid var(--sel);border-radius:12px;padding:12px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
 #subpop input{width:100%;box-sizing:border-box;font:inherit;padding:8px;margin-top:4px}
 #subbtn{flex:1;background:var(--sel);color:#fff;border:0;border-radius:8px;font:inherit;font-weight:700;min-height:40px;cursor:pointer}#subbtn:disabled{opacity:.6}
@@ -106,7 +111,8 @@ h2:first-child{margin-top:0}
     <div id="arthint"><span>ノブ · LED · スイッチ · ケースをタップすると選択・移動できます</span><span id="arthint2" hidden> · イラストもタップで動かせます</span></div>
     <div id="arttool" hidden><span id="arttxt">イラスト選択中 · ドラッグで移動</span><button type="button" data-a="minus" aria-label="小さく">−</button><button type="button" data-a="plus" aria-label="大きく">＋</button><button type="button" data-a="reset">元の位置</button><button type="button" data-a="done" class="ok">完了</button></div>
     <button type="button" id="undo" disabled>↶ 元に戻す</button>
-    <button type="button" id="subfab" hidden>提出</button>
+    <div id="fabs"><button type="button" id="savefab">保存</button><button type="button" id="subfab" hidden>提出</button></div>
+    <div id="savemodal" hidden><div class="savebox"><p class="note" id="savehint"></p><img id="saveimg" alt=""><div class="saverow"><a id="savedl" class="file" download="beppu-wah.png">ダウンロード</a><button type="button" class="file" id="saveclose">閉じる</button></div></div></div>
     <div id="subpop" hidden><label class="lbl" for="subname" style="display:block">名前（提出一覧に公開されます）</label><input id="subname" maxlength="40" autocomplete="nickname"><div style="display:flex;gap:8px;margin-top:8px"><button type="button" id="subbtn">この内容で提出</button><button type="button" class="file" id="subx">閉じる</button></div><p class="note" id="submsg" hidden></p></div>
     <div class="views"><button data-v="iso">斜め</button><button data-v="top">上面</button><button data-v="jack">ジャック側</button><button data-v="left">左側面</button></div>
   </div>
@@ -767,6 +773,27 @@ async function loadList(){const L=$("#sublist");if(!L.children.length)L.textCont
   if(!items.length){L.textContent=SUBT.empty;return}for(const it of items)L.append(subCard(it))}catch(e){L.textContent=SUBT.lfail}}
 if(subOn){$("#subfab").hidden=false;$("#seclist").hidden=false;$("#subbtn").addEventListener("click",submitNow);
  $("#subfab").addEventListener("click",()=>{const P=$("#subpop");P.hidden=!P.hidden;if(!P.hidden)$("#subname").focus()});$("#subx").addEventListener("click",()=>{$("#subpop").hidden=true});loadList()}
+
+// ---- 저장: 누른 그 순간의 디자인으로 이미지를 새로 만든다 (렌더링 2장 + 그때의 결정 사항). 앱 안 브라우저처럼 내려받기가 막힌 곳을 위해 화면에도 띄워 길게 눌러 저장하게 한다
+const SAVET={title:"Beppu Wah 決定事項",hint:"いまの画面のデザインで作った画像です。長押しして保存してください。",dl:"ダウンロード",save:"画像を作成中…",fail:"画像を作成できませんでした。"};
+function loadImgSrc(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src})}
+async function saveCanvas(){
+ const iso=await loadImgSrc(shot("iso")),top=await loadImgSrc(shot("top")),rows=summaryRows().filter(r=>r[1]!==undefined);
+ const W=1240,M=60,cw=(W-M*3)/2,ih=Math.round(cw*iso.height/iso.width),th=Math.round(cw*top.height/top.width),H0=Math.max(ih,th);
+ const c=document.createElement("canvas");c.width=W;const FF=getComputedStyle(document.body).fontFamily;
+ const probe=c.getContext("2d");probe.font=`600 30px ${FF}`;
+ const wrap=(x,t,w)=>{const out=[];let line="";for(const ch of [...String(t)]){if(x.measureText(line+ch).width>w){out.push(line);line=""}line+=ch}out.push(line);return out};
+ let y=60+70+H0+50;const lay=rows.map(r=>{const ls=wrap(probe,r[1],W-M*2-(r[2]?44:0));const h=34+ls.length*42+18;const o={r,ls,y};y+=h;return o});
+ c.height=y+80;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,c.height);x.fillStyle="#15171a";x.textBaseline="top";
+ x.font=`700 46px ${FF}`;x.fillText(SAVET.title,M,40);
+ x.fillStyle="#eceef0";x.fillRect(M,120,cw,H0);x.fillRect(M*2+cw,120,cw,H0);x.drawImage(iso,M,120+(H0-ih)/2,cw,ih);x.drawImage(top,M*2+cw,120+(H0-th)/2,cw,th);
+ for(const L of lay){x.fillStyle="#6a6f76";x.font=`600 24px ${FF}`;x.fillText(L.r[0],M,L.y);let tx=M;if(L.r[2]){x.fillStyle=L.r[2];x.strokeStyle="#9aa0a6";x.lineWidth=2;x.beginPath();x.arc(M+16,L.y+56,15,0,7);x.fill();x.stroke();tx=M+44}
+  x.fillStyle="#15171a";x.font=`600 30px ${FF}`;L.ls.forEach((t,i)=>x.fillText(t,tx,L.y+34+i*42))}
+ x.fillStyle="#6a6f76";x.font=`400 22px ${FF}`;x.fillText(new Date().toLocaleString(),M,c.height-56);return c}
+$("#savefab").addEventListener("click",async()=>{const b=$("#savefab");b.disabled=true;
+ try{const c=await saveCanvas(),url=c.toDataURL("image/png");$("#saveimg").src=url;$("#savehint").textContent=SAVET.hint;$("#savedl").href=url;$("#savedl").textContent=SAVET.dl;$("#savemodal").hidden=false}
+ catch(e){alert(SAVET.fail)}finally{b.disabled=false}});
+$("#saveclose").addEventListener("click",()=>{$("#savemodal").hidden=true});$("#savemodal").addEventListener("click",e=>{if(e.target.id==="savemodal")$("#savemodal").hidden=true});
 function summaryText(){return SUMT.title+"\n"+summaryRows().map(r=>`${r[0]}: ${r[1]}`).join("\n")}
 }
 </script>
