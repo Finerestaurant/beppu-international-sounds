@@ -1,5 +1,6 @@
 // Beppu Wah 提出の受け口 (Google Apps Script)
-// 使い方: Google スプレッドシートを新しく作る → 拡張機能 → Apps Script → このファイルの中身を貼り付けて保存
+// 使い方 (パソコン): Google スプレッドシートを新しく作る → 拡張機能 → Apps Script → このファイルの中身を貼り付けて保存
+// 使い方 (スマホ): ブラウザで script.google.com → 新しいプロジェクト → このファイルの中身を貼り付けて保存 (シート「Beppu Wah 提出」は最初の提出のとき自動でできる)
 //        → デプロイ → 新しいデプロイ → 種類「ウェブアプリ」, 実行ユーザー「自分」, アクセス「全員」 → 承認 → ウェブアプリの URL をコピー
 // 保存先: このスプレッドシートの「submissions」シート (1 提出 = 1 行) と、Drive の「Beppu Wah 提出 写真」フォルダ
 // 公開されるもの: 名前・決定事項の文・レンダリング 2 枚 (サイトの提出一覧に出る)。アップロードされたイラストの原本はフォルダに保存するだけで公開しない
@@ -13,8 +14,18 @@ function folder_() {
   p.setProperty(FOLDER_PROP, f.getId());
   return f;
 }
-function sheet_() {
+// スプレッドシートから開いた場合はそのシート、script.google.com で単体で作った場合 (スマホ向け) は自分でシートを作って覚えておく
+function book_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (ss) return ss;
+  const p = PropertiesService.getScriptProperties(), id = p.getProperty('sheetId');
+  if (id) { try { return SpreadsheetApp.openById(id); } catch (e) {} }
+  const n = SpreadsheetApp.create('Beppu Wah 提出');
+  p.setProperty('sheetId', n.getId());
+  return n;
+}
+function sheet_() {
+  const ss = book_();
   let sh = ss.getSheetByName(SHEET);
   if (!sh) { sh = ss.insertSheet(SHEET); sh.appendRow(['time', 'id', 'name', 'text', 'iso', 'top', 'art', 'art_name']); }
   return sh;
