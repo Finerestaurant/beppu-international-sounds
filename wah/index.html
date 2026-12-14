@@ -203,6 +203,8 @@ R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.radius=4;sun.shadow.bias=-.0004;sun.shadow.normalBias=.6;
 {const c=sun.shadow.camera;c.left=-130;c.right=130;c.top=130;c.bottom=-130;c.near=10;c.far=700;c.updateProjectionMatrix()}
 // 광원은 보는 사람 기준으로 고정: 페달을 돌리면(카메라가 돌면) 조명도 같은 각도만큼 따라 돌아서, 화면에서는 빛이 늘 같은 쪽(왼쪽 위 앞)에서 온다 → 그림자가 페달에 붙어 다니지 않는다
+// 조명 세기 보정: 위에서 본 면에 비치는 빛의 합이 1.45(=0.5+0.84+0.11)라 표기 색이 약 1.45배 밝게(파스텔은 흰색 쪽으로) 보였다. 합이 1이 되게 눌러서 윗면이 표기 색 그대로 보이게 한다.
+const LIGHT_GAIN=1/1.45;S.traverse(o=>{if(o.isLight)o.intensity*=LIGHT_GAIN});
 const LIGHTS=[];S.traverse(o=>{if(o.isDirectionalLight)LIGHTS.push([o,o.position.clone()])});const AZ0=Math.atan2(175,230);   // 기준 = '비스듬히' 보기의 카메라 방향
 const aimLights=()=>{const th=Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z)-AZ0,c=Math.cos(th),n=Math.sin(th);for(const [l,p] of LIGHTS)l.position.set(p.x*c+p.z*n,p.y,-p.x*n+p.z*c)};
 {const g=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.ShadowMaterial({opacity:.2}));g.rotation.x=-Math.PI/2;g.position.y=-H/2-4.05;g.receiveShadow=true;S.add(g)}   // 바닥(그림자만 보임). 페달은 y -H/2-4(뚜껑 밑) ~ +H/2 에 있다
