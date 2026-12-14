@@ -104,7 +104,7 @@ h2:first-child{margin-top:0}
     <details class="sec" id="seccase"><summary><h2>ケースの色</h2><i class="sw" id="swcase"></i><span class="cur" id="curcase"></span><button type="button" class="popx" aria-label="閉じる">×</button></summary>
     <div class="now"><i id="nowsw"></i><div><b id="nowname"></b><span id="nowmeta"></span></div></div>
     <div id="chips"></div>
-    <p class="note">赤い点 = Taydaが早く仕上がるとすすめている色。画面の色はPANTONE番号と色名から合わせた近似色です。Tayda自身も「ACTUAL PRODUCT COLOR MAY VARY SLIGHTLY」と書いています。リストは2026-12-04時点。 동그라미 = 고를 수 있는 색, 네모 사진 = Tayda 商品写真(실물, 참고용).</p>
+    <p class="note">赤い点 = Taydaが早く仕上がるとすすめている色。画面の色はPANTONE番号と色名から合わせた近似色です。Tayda自身も「ACTUAL PRODUCT COLOR MAY VARY SLIGHTLY」と書いています。リストは2026-12-04時点。 丸 = 選べる色、四角い絵 = このページの3Dモデルで撮ったレンダリング（参考用）。</p>
     </details>
     <details class="sec" id="secknob"><summary><h2>ノブ</h2><i class="sw" id="swknob"></i><span class="cur" id="curknob"></span><button type="button" class="popx" aria-label="閉じる">×</button></summary>
     <p class="note" style="margin-top:0" id="knobmeta" hidden></p>
@@ -255,14 +255,14 @@ const KNOBS = [
  {id:"kn8f",name:"KN8F 16×15（縦溝・下に段）",d:15.5,h:15,price:.49,metal:0,ll:5.2,lz:-2.9,note:"図面 A-2800-1: M3イモネジ、上面に指針の溝",cols:[["Black","A-2800","#161616",0,"#f4f4f4"],["White","A-2801","#f1f1ee",0,"#9a9a96"],["Grey","A-2802","#8a8c8c",0,"#f4f4f4"],["Cream","A-2803","#cfc8b0",0,"#8a8470"],["Green","A-2804","#2fb64a",0,"#1c7a30"],["Blue","A-2805","#232a6b",0,"#141944"],["Red","A-2806","#d9261f",0,"#96150f"],["Yellow","A-2807","#e9c51f",0,"#a88c0e"]]},
  {id:"al3030",name:"ローレット アルミ 12.3×16（上面に段）",d:12.3,h:16,price:1.75,metal:1,ll:3.4,lz:-3.6,note:"図面 A-6493: M3イモネジ",cols:[["Black","A-8470","#1d1e20",0,"#f4f4f4"],["Silver","A-6494","#d4d7da",0,"#222222"],["Gold（在庫5）","A-6493","#c9a443",0,"#222222"]]},
  // --- 톱니 축 6mm 18T (눌러 끼움). 품번·값·치수는 Tayda 상품 페이지 검색 발췌(2026-12-13). 商品写真은 못 받음(이 환경에서 Tayda 403)
- {id:"t18_al1317",shaft:"t18",nogeo:1,photo:"A-5963",line:"#d4d7da",name:"ローレット アルミ 13×17（銀のリング）",d:13,h:16.3,price:.61,shape:"knurl",metal:1,note:"商品ページ: 直径13、高さ16.30",cols:[["Black","A-5963","#1d1e20"]]},
- {id:"t18_al1517",shaft:"t18",nogeo:1,photo:"A-6759",line:"#222222",name:"ローレット アルミ 15×17",d:14.2,h:17,price:.36,shape:"knurl",metal:1,note:"商品ページ: 直径14.20、高さ17",cols:[["Silver","A-6759","#d4d7da"]]},
- {id:"t18_al1315",shaft:"t18",nogeo:1,photo:"A-7108",line:"#f4f4f4",name:"ローレット アルミ 13×15",d:15,h:13,price:.70,shape:"knurl",metal:1,note:"商品ページ: 外径15、本体の高さ13",cols:[["Black","A-7108","#1d1e20"],["Gold（在庫切れ）","A-6758","#c9a443",.36]]},
- {id:"t18_808",shaft:"t18",nogeo:1,photo:"A-8102",line:"#f4f4f4",name:"TR-808 ミディアム（つば付き・縦溝）",d:21.2,h:14.2,price:.45,shape:"skirt",bodyR:7,metal:0,note:"商品ページ: 直径21.2、高さ14.2。胴の直径14は写真からの推定",cols:[["Orange","A-8102","#ef7a1a"]]},
+ {id:"t18_al1317",shaft:"t18",nogeo:1,line:"#d4d7da",name:"ローレット アルミ 13×17（銀のリング）",d:13,h:16.3,price:.61,shape:"knurl",metal:1,note:"商品ページ: 直径13、高さ16.30",cols:[["Black","A-5963","#1d1e20"]]},
+ {id:"t18_al1517",shaft:"t18",nogeo:1,line:"#222222",name:"ローレット アルミ 15×17",d:14.2,h:17,price:.36,shape:"knurl",metal:1,note:"商品ページ: 直径14.20、高さ17",cols:[["Silver","A-6759","#d4d7da"]]},
+ {id:"t18_al1315",shaft:"t18",nogeo:1,line:"#f4f4f4",name:"ローレット アルミ 13×15",d:15,h:13,price:.70,shape:"knurl",metal:1,note:"商品ページ: 外径15、本体の高さ13",cols:[["Black","A-7108","#1d1e20"],["Gold（在庫切れ）","A-6758","#c9a443",.36]]},
+ {id:"t18_808",shaft:"t18",nogeo:1,line:"#f4f4f4",name:"TR-808 ミディアム（つば付き・縦溝）",d:21.2,h:14.2,price:.45,shape:"skirt",bodyR:7,metal:0,note:"商品ページ: 直径21.2、高さ14.2。胴の直径14は写真からの推定",cols:[["Orange","A-8102","#ef7a1a"]]},
  // --- Davies 1510 클론: 둥근 몸통 위에 가로 막대(포인터). 치수 [인용: Tayda 상품 페이지 "Diameter (bottom): 19mm / (top): 18.5mm / Height: 14.5mm"]. 메시는 mech/knobs.py 가 도면(mech/vendor/knobs/1510_Series.pdf) 치수로 만든 1510pl.step 에서. 코러스 v1 의 1510al.step 은 알루미늄 1510 이라 모양이 다름
- {id:"d1510",geo:"1510pl",photo:"A-645",ll:7.9,lz:-5.3,lv:9.42,name:"Davies 1510 クローン",d:19,h:14.5,price:.42,shape:"d1510",metal:0,note:"商品ページ: 下の直径19、上18.5、高さ14.5",cols:[["Cream","A-645","#efe5c8",0,"#111111"],["White","A-647","#f1f1ee",0,"#111111"],["Black","A-398","#161616",0,"#f4f4f4"],["Red","A-389","#c4261f",0,"#f4f4f4"],["Pink","A-6539","#f0a6c0",.30,"#111111"]]},
+ {id:"d1510",geo:"1510pl",ll:7.9,lz:-5.3,lv:9.42,name:"Davies 1510 クローン",d:19,h:14.5,price:.42,shape:"d1510",metal:0,note:"商品ページ: 下の直径19、上18.5、高さ14.5",cols:[["Cream","A-645","#efe5c8",0,"#111111"],["White","A-647","#f1f1ee",0,"#111111"],["Black","A-398","#161616",0,"#f4f4f4"],["Red","A-389","#c4261f",0,"#f4f4f4"],["Pink","A-6539","#f0a6c0",.30,"#111111"]]},
  // --- D자 축 6×4.5mm (눌러 끼움)
- {id:"d_white16",shaft:"d",nogeo:1,photo:"A-8485",line:"#111111",name:"樹脂 16×14（黒ライン）",d:15.5,h:14,price:.35,shape:"facet",metal:0,note:"商品ページ: 下の直径15.5、高さ14。形は近似",cols:[["Pure White","A-8485","#f4f4f1"]]},
+ {id:"d_white16",shaft:"d",nogeo:1,line:"#111111",name:"樹脂 16×14（黒ライン）",d:15.5,h:14,price:.35,shape:"facet",metal:0,note:"商品ページ: 下の直径15.5、高さ14。形は近似",cols:[["Pure White","A-8485","#f4f4f1"]]},
 ];
 // 노브를 모양별로 묶는다 (접으면 대표 사진 + 이름 + 개수만 보임)
 const KGROUPS=[
@@ -436,9 +436,9 @@ function pick(c){
  try{localStorage.setItem("p125b",sku)}catch(e){}
  redraw();
 }
-// 묶음마다 Tayda 商品写真(실물). G와 같은 순서
-const PH=[[["bare","Bare aluminum"]],[["gloss1","Blue"],["gloss2","Red"],["gloss3","White"]],[["matte1","Matte Light Blue"],["matte2","Matte Black"]],[["sand1","Matte Sky Blue Sand"],["sand2","Matte White Sand"]],[["pastel1","Pastel Pink"],["pastel2","Tiffany Blue"]],[["hammer1","Blue Hammer"],["hammer2","Silver Hammer"]],[["metal1","Champagne"],["metal2","Metallic Candy Blue"],["metal3","Chromium"]],[["spec1","Clear"],["spec2","Glow in the dark"]]];
-$("#chips").innerHTML=G.map(([g,list],i)=>`<section class="fgrp"><h3>${g}</h3><div class="lbl">色を選ぶ（押すと変わります）</div><div class="chips">${list.map(c=>`<button class="chip${c[5]?" fast":""}" data-sku="${c[1]}" title="${c[0]} · ${c[1]} · $${c[2]}" aria-label="${c[0]}" style="background:${c[3]}${c[4]==="sand"?";background-image:radial-gradient(rgba(0,0,0,.12) 1px,transparent 1.4px);background-size:4px 4px":""}${["metal","candy","chrome","clear","raw"].includes(c[4])?";background-image:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,0) 45%,rgba(0,0,0,.18))":""}"></button>`).join("")}</div><div class="real"><div class="lbl">実物写真（参考）</div><div class="pgrid">${PH[i].map(([k,n])=>`<figure><img src="tayda_${k}.jpg" alt="${n} 実物写真" width="300" height="300" loading="lazy"><figcaption>${n}</figcaption></figure>`).join("")}</div></div></section>`).join("");
+// 묶음마다 대표 색의 3D 렌더링(이 페이지의 모델로 찍은 것, 남의 商品写真 아님). G와 같은 순서
+const PH=[[["bare","Bare aluminum"]],[["gloss1","Blue"],["gloss2","Red"],["gloss3","White"]],[["matte1","Matte Light Blue"],["matte2","Matte Black"]],[["sand1","Matte Sky Blue Sand"],["sand2","Matte White Sand"]],[["pastel1","Pastel Pink"],["pastel2","Tiffany Blue"]],[["hammer1","Blue Hammer"],["hammer2","Silver Hammer"]],[["metal1","Champagne"],["metal2","Metallic Candy Blue"],["metal3","Chromium"]],[["spec1","Glossy Clear"],["spec2","Glow in the dark"]]];
+$("#chips").innerHTML=G.map(([g,list],i)=>`<section class="fgrp"><h3>${g}</h3><div class="lbl">色を選ぶ（押すと変わります）</div><div class="chips">${list.map(c=>`<button class="chip${c[5]?" fast":""}" data-sku="${c[1]}" title="${c[0]} · ${c[1]} · $${c[2]}" aria-label="${c[0]}" style="background:${c[3]}${c[4]==="sand"?";background-image:radial-gradient(rgba(0,0,0,.12) 1px,transparent 1.4px);background-size:4px 4px":""}${["metal","candy","chrome","clear","raw"].includes(c[4])?";background-image:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,0) 45%,rgba(0,0,0,.18))":""}"></button>`).join("")}</div><div class="real"><div class="lbl">3Dレンダリング（参考）</div><div class="pgrid">${PH[i].map(([k,n])=>`<figure><img src="r_case_${k}.jpg" alt="${n} 3Dレンダリング" width="300" height="300" loading="lazy"><figcaption>${n}</figcaption></figure>`).join("")}</div></div></section>`).join("");
 $("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)pick(ALL.find(c=>c[1]===b.dataset.sku))});
 // 전개도 → 면별 그림 (art/make_net.py 와 같은 배치·회전)
 const NET={W:132,H:187,G:2,ROT:{A:0,B:180,C:-90,D:0,E:90}};
@@ -481,7 +481,7 @@ function loadSian(i,after){artSel=i;document.querySelectorAll(".sian").forEach(b
  if(i<0){netSrc=null;for(const k in art)delete art[k];$("#pdfmsg").hidden=true;apSelect(false);redraw();if(after)after();return}
  const v=SIANS[i],im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext("2d").drawImage(im,0,0);
   const cc=ALL.find(q=>q[1]===v.sku);if(cc)pick(cc);netSrc=c;netFlat=false;netTpl=true;AP.x=0;AP.y=0;AP.s=100;applyNet();
-  apSelect(false);const m=$("#pdfmsg");m.hidden=false;m.textContent=v.name;if(after)after()};im.src=v.f+".png"}
+  apSelect(false);const m=$("#pdfmsg");m.hidden=false;m.textContent=v.name;if(after)after();setTimeout(()=>{try{showSummary()}catch(_){}},50)};im.src=v.f+".png"}
 $("#sians").addEventListener("click",e=>{const b=e.target.closest(".sian");if(b)loadSian(+b.dataset.i)});
 setTimeout(()=>{if(!netSrc)loadSian(0)},1200);
 // 그림 파일 올리기: 템플릿에 맞출 필요 없이 그린 그림을 그대로 받는다. 시안 1·2를 손으로 넣을 때 한 처리를 그대로 자동으로 한다.
@@ -504,7 +504,7 @@ function loadImg(file){const m=$("#pdfmsg");m.hidden=false;m.textContent=IMGT.re
    for(const q of ALL){const h=parseInt(q[3].slice(1),16),e=Math.hypot((h>>16)-bg[0],(h>>8&255)-bg[1],(h&255)-bg[2]);if(e<bd){bd=e;best=q}}
    if(best)pick(best);txt=`${IMGT.bg} ${hex} → ${IMGT.cas} ${best?best[0]:""}`}
   document.querySelectorAll(".sian").forEach(b=>b.setAttribute("aria-pressed","false"));
-  netSrc=n;netFlat=false;netTpl=true;artSel="up";AP.x=0;AP.y=0;AP.s=100;applyNet();apSelect(false);m.textContent=`${file.name} · ${txt}`};im.src=url}
+  netSrc=n;netFlat=false;netTpl=true;artSel="up";AP.x=0;AP.y=0;AP.s=100;applyNet();apSelect(false);m.textContent=`${file.name} · ${txt}`;setTimeout(()=>{try{showSummary()}catch(_){}},50)};im.src=url}
 $("#imgin").addEventListener("change",e=>{const f=e.target.files[0];if(f)loadImg(f);e.target.value=""});
 // 그림 옮기기 = "눌러서 선택 → 끌기 → 밖을 눌러 해제" (모드 체크박스 대신 눈에 보이는 선택 상태. 근거는 STATE.md)
 //  선택 안 됨: 어디를 끌어도 페달이 돈다. 윗면의 그림을 짧게 누르면 선택.
@@ -634,7 +634,7 @@ box.position.y=-H/2;
 function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 const ro=new ResizeObserver(size);ro.observe(cv);
 let saved=null;try{saved=localStorage.getItem("p125b")}catch(e){}
-$("#knobs").innerHTML=KGROUPS.map(([gk,gt,ids])=>`<details class="kgrp" data-g="${gk}"><summary>${(pid=>pid?`<img src="photo_${KNOBS.find(K=>K.id===pid).photo||pid}.jpg" alt="" width="44" height="44" loading="lazy">`:`<i class="kdot" style="background:${KNOBS.find(K=>K.id===ids[0]).cols[0][2]}"></i>`)(ids.find(i=>!KNOBS.find(K=>K.id===i).nophoto))}<b>${gt}</b><small>${ids.length}種</small></summary>`+ids.map(i=>KNOBS.find(K=>K.id===i)).map(K=>`<section class="fgrp"><h3>${K.name} <small>${K.d}×${K.h}mm · $${K.price.toFixed(2)}</small></h3><div class="lbl">色を選ぶ（押すと変わります）</div><div class="chips">${K.cols.map(c=>`<button class="chip kchip" data-k="${K.id}" data-sku="${c[1]}" title="${K.name} ${c[0]} · ${c[1]} · $${(c[3]||K.price).toFixed(2)}" aria-label="${K.name} ${c[0]}" style="background:${c[2]}${c[4]?`;background-image:linear-gradient(90deg,transparent 42%,${c[4]} 42% 58%,transparent 58%)`:""}${c[5]?`;background-image:radial-gradient(circle,${c[5]} 0 42%,transparent 44%)`:K.metal?";background-image:linear-gradient(135deg,rgba(255,255,255,.5),rgba(255,255,255,0) 45%,rgba(0,0,0,.2))":""}"></button>`).join("")}</div>${K.nophoto?"":`<div class="real"><div class="lbl">実物写真（参考）</div><div class="pgrid"><figure><img src="photo_${K.photo||K.id}.jpg" alt="${K.name} 商品写真" width="128" height="128" loading="lazy"></figure></div></div>`}</section>`).join("")+"</details>").join("");
+$("#knobs").innerHTML=KGROUPS.map(([gk,gt,ids])=>`<details class="kgrp" data-g="${gk}"><summary>${(pid=>pid?`<img src="r_knob_${pid}.jpg" alt="" width="44" height="44" loading="lazy">`:`<i class="kdot" style="background:${KNOBS.find(K=>K.id===ids[0]).cols[0][2]}"></i>`)(ids[0])}<b>${gt}</b><small>${ids.length}種</small></summary>`+ids.map(i=>KNOBS.find(K=>K.id===i)).map(K=>`<section class="fgrp"><h3>${K.name} <small>${K.d}×${K.h}mm · $${K.price.toFixed(2)}</small></h3><div class="lbl">色を選ぶ（押すと変わります）</div><div class="chips">${K.cols.map(c=>`<button class="chip kchip" data-k="${K.id}" data-sku="${c[1]}" title="${K.name} ${c[0]} · ${c[1]} · $${(c[3]||K.price).toFixed(2)}" aria-label="${K.name} ${c[0]}" style="background:${c[2]}${c[4]?`;background-image:linear-gradient(90deg,transparent 42%,${c[4]} 42% 58%,transparent 58%)`:""}${c[5]?`;background-image:radial-gradient(circle,${c[5]} 0 42%,transparent 44%)`:K.metal?";background-image:linear-gradient(135deg,rgba(255,255,255,.5),rgba(255,255,255,0) 45%,rgba(0,0,0,.2))":""}"></button>`).join("")}</div><div class="real"><div class="lbl">3Dレンダリング（参考）</div><div class="pgrid"><figure><img src="r_knob_${K.id}.jpg" alt="${K.name} 3Dレンダリング" width="128" height="128" loading="lazy"></figure></div></div></section>`).join("")+"</details>").join("");
 // 실행 취소: 고른 것(케이스·노브·LED·베젤)과 옮긴 것(부품 자리·그림 자리/크기)을 한 단계씩 되돌린다. 조작이 끝날 때마다 상태를 견줘 달라졌으면 쌓는다.
 const hist=[];const snap=()=>JSON.stringify({PP,AP:{x:AP.x,y:AP.y,s:AP.s},cs:cur[1],kn:knobSel.c[1],led:ledSel[0][0],bez:bezSel.id});
 function histCommit(){const n=snap();if(!hist.length||hist[hist.length-1]!==n){hist.push(n);if(hist.length>60)hist.shift()}$("#undo").disabled=hist.length<2;try{showSummary()}catch(_){}}
@@ -665,8 +665,6 @@ buildKnobs();
 pick(ALL.find(c=>c[1]===saved)||cur);view("iso");size();
 (function loop(){ctl.update();aimLights();markShadow();R.render(S,cam);requestAnimationFrame(loop)})();
 
-// 商品写真이 없는 곳(공개 사이트에는 남의 사진을 올리지 않음)에서는 사진 칸을 숨긴다
-document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&/(photo_|tayda_)[^/]*\.jpg/.test(t.src)){const r=t.closest(".real");if(r)r.remove();else t.style.display="none"}},true);
 // ---- 결정 사항: 지금 고른 것을 글자와 PDF로 (PDF 내려받기는 downloads 기능이 있는 화면에서만)
 const SUMT={title:"Beppu Wah 決定事項",pedal:"ペダル",cas:"ケースの色",knob:"ノブ",ledL:"LED（上部中央、ON表示）",art:"アップロードしたイラスト",none:"なし",each:"2個",date:"日付",artpos:"イラストの移動",apx:"右へ",apy:"上へ（ジャック側）",aps:"大きさ",
  saved:"PDFを保存しました。",declined:"保存をキャンセルしました。",nodl:"この画面ではPDFのダウンロードができません。下の画像を長押し（または右クリック）して保存するか、スクリーンショットを撮ってください。「テキストをコピー」も使えます。",fail:"PDFを作成できませんでした。",copied:"コピーしました。",nocopy:"コピーできませんでした。上の文字を選択してコピーしてください。",file:"beppu-wah-kettei.pdf",note:"画面の色は近似です。穴の位置は仮の配置です。"};
