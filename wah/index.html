@@ -354,24 +354,24 @@ const BEZ=[
  // 종류(grp)마다 대표만. 자료 common/db/raw/led_bezels_2026-12-14.jsonl (LED 베젤 전수조사 75품목). 고정 링(retainer)은 렌즈 캡 뒤에 끼우는 부품이라 단독으로 안 넣음.
  // 도면 치수 = 조사 자료의 숫자 [인용]. 나머지 테 지름·높이는 사진을 보고 잡은 [추정]. 값은 USD로 적힌 것만 보임.
  // shape: cup(오목 컵) hump(볼록) flat(납작) clip(얇은 플라스틱 테, LED가 높이 솟음) lens(낮은 렌즈 캡, LED는 뒤) pipe(라이트 파이프 끝면) mlens(금속 테+렌즈) collar(칼라 원통) none
- {id:"mlh5",grp:"mlh",name:"크롬 금속 홀더 5mm (도면 치수)",ven:"Tayda",sku:"A-6043",price:.45,hole:8,r:4.9,h:2.8,lr:2.5,mat:"chrome",shape:"cup",sw:"#d8d8d8"},
- {id:"mlh3",grp:"mlh",name:"크롬 금속 홀더 3mm (도면 치수)",ven:"Tayda",sku:"A-6044",price:.39,hole:6,r:3.75,h:3,lr:1.5,mat:"chrome",shape:"cup",sw:"#d8d8d8",fill:1},
- {id:"m5",grp:"cup",name:"크롬 금속 베젤 5mm",ven:"Tayda",sku:"A-660",price:.17,hole:7.7,r:4.7,h:2.6,lr:2.5,mat:"chrome",shape:"cup",sw:"#d8d8d8"},
- {id:"g5",grp:"cup",name:"금색 금속 베젤 5mm",ven:"Tayda",sku:"A-8170",price:.59,hole:7.7,r:4.7,h:2.6,lr:2.5,mat:"gold",shape:"cup",sw:"#c9a443"},
- {id:"k5",grp:"cup",name:"검정 금속 베젤 5mm",ven:"LoveMySwitches",sku:"LMS-266",price:.41,hole:8,r:4.7,h:2.6,lr:2.5,mat:"blackm",shape:"cup",sw:"#222"},
- {id:"m3",grp:"cup",name:"크롬 금속 베젤 3mm (작은 LED)",ven:"Tayda",sku:"A-661",price:.08,hole:5.7,r:3.6,h:2.4,lr:1.5,mat:"chrome",shape:"cup",sw:"#d8d8d8",fill:1},
- {id:"hc5",grp:"hump",name:"크롬 볼록형 베젤 5mm",ven:"LoveMySwitches",sku:"LMS-686",price:.70,hole:8,r:4.8,h:3.4,lr:2.5,mat:"chrome",shape:"hump",sw:"#d8d8d8"},
- {id:"hg5",grp:"hump",name:"금색 볼록형 베젤 5mm",ven:"LoveMySwitches",sku:"LMS-633",price:1.04,hole:8,r:4.8,h:3.4,lr:2.5,mat:"gold",shape:"hump",sw:"#c9a443"},
- {id:"hk5",grp:"hump",name:"검정 볼록형 베젤 5mm",ven:"Musikding",sku:"LEDfa5auschw",price:0,hole:8,r:4.8,h:3.4,lr:2.5,mat:"blackm",shape:"hump",sw:"#222"},
- {id:"f5",grp:"flat",name:"납작한 금속 베젤 5mm (Warp Pipe)",ven:"LoveMySwitches",sku:"LMS-486",price:1.26,hole:8,r:4.65,h:1.2,lr:2.5,mat:"chrome",shape:"flat",sw:"#d8d8d8"},
- {id:"p5",grp:"plastic",name:"플라스틱 베젤 5mm (크롬색 도금)",ven:"Tayda",sku:"A-773",price:.04,hole:7.7,r:4.7,h:2.6,lr:2.5,mat:"chrome",shape:"cup",sw:"#d8d8d8"},
- {id:"pk5",grp:"plastic",name:"검정 플라스틱 베젤 5mm",ven:"LoveMySwitches",sku:"LMS-370",price:.175,hole:8,r:4.7,h:2.4,lr:2.5,mat:"blackp",shape:"cup",sw:"#222"},
- {id:"c5",grp:"clip",name:"플라스틱 클립 5mm (도면 치수)",ven:"VCC",sku:"4304MC",price:0,hole:6.45,r:3.69,h:.64,lr:2.5,mat:"blackp",shape:"clip",sw:"#222",fill:1},
- {id:"l5",grp:"lens",name:"프레넬 렌즈 캡 5mm (낮은 꼴)",ven:"VCC",sku:"4742",price:0,hole:8,r:4.83,h:1.5,lr:2.5,mat:"lens",shape:"lens",sw:"#eef"},
+ {id:"mlh5",grp:"mlh",name:"크롬 금속 홀더 5mm (도면 치수)",ven:"Tayda",sku:"A-6043",price:.45,hole:8,r:4.9,h:2.8,lr:2.5,top:3.0,band:1.0,la:0,mat:"chrome",shape:"hump",sw:"#d8d8d8"},   // 테 윗면 Ø6.0·띠 1.0 = 도면 그림을 비율로 잰 값 (mech/bezels.py, 2026-12-14 검수)
+ {id:"mlh3",grp:"mlh",name:"크롬 금속 홀더 3mm (도면 치수)",ven:"Tayda",sku:"A-6044",price:.39,hole:6,r:3.75,h:3,lr:1.5,top:1.88,band:1.1,la:0,mat:"chrome",shape:"hump",sw:"#d8d8d8",fill:1},
+ {id:"m5",grp:"cup",name:"크롬 금속 베젤 5mm",ven:"Tayda",sku:"A-660",price:.17,hole:7.7,r:4.6,h:5.0,lr:2.5,mouth:3.68,band:.5,la:-1.5,mat:"chrome",shape:"cup",sw:"#d8d8d8"},   // 사진 측정(같은 꼴 BC Robotics 홀더, 동전 기준): 머리 Ø9.2, 패널 위 약 5 (4.5~6), 입구 0.8, 띠 거의 없는 원뿔대. BC 문구 "Height Above Panel 3.75"와 안 맞음 [확인 안 함]
+ {id:"g5",grp:"hump",name:"금색 금속 베젤 5mm",ven:"Tayda",sku:"A-8170",price:.59,hole:7.7,r:4.75,h:2.7,lr:2.5,top:3.04,band:1.08,la:0,mat:"gold",shape:"hump",sw:"#c9a443"},   // 사진 측정(A-8170, 구멍 5.15로 배율): 실물은 볼록(띠+원뿔)형
+ {id:"k5",grp:"cup",name:"검정 금속 베젤 5mm",ven:"LoveMySwitches",sku:"LMS-266",price:.41,hole:8,r:4.75,h:3.9,lr:2.5,mouth:4.04,band:.58,la:-1.5,mat:"blackm",shape:"cup",sw:"#222"},   // 사진 측정(나사 7.8 기준): 테 9.5, 높이 3.6~4.2, 입구 0.85. LED 자리 [추정]
+ {id:"m3",grp:"cup",name:"크롬 금속 베젤 3mm (작은 LED)",ven:"Tayda",sku:"A-661",price:.08,hole:5.7,r:3.4,h:3.5,lr:1.5,mouth:2.72,band:.35,la:-.5,mat:"chrome",shape:"cup",sw:"#d8d8d8",fill:1},   // 사진 300px라 못 잼: m5 비율로 [추정]
+ {id:"hc5",grp:"hump",name:"크롬 볼록형 베젤 5mm",ven:"LoveMySwitches",sku:"LMS-686",price:.70,hole:8,r:4.95,h:2.2,lr:2.5,top:2.87,band:.84,la:0,mat:"chrome",shape:"hump",sw:"#d8d8d8"},   // 사진 측정: 테 약 Ø9.9, 높이 2.2, 꼭대기 링 0.58, 띠 0.38. 깊이 13.5 [인용 LMS]
+ {id:"hg5",grp:"hump",name:"금색 볼록형 베젤 5mm",ven:"LoveMySwitches",sku:"LMS-633",price:1.04,hole:8,r:5.0,h:2.7,lr:2.5,top:2.65,band:1.11,la:0,mat:"gold",shape:"hump",sw:"#c9a443"},   // 사진 측정(나사 7.8, 구멍 4.9로 검산): 테 10.1, 높이 2.7
+ {id:"hk5",grp:"hump",name:"검정 볼록형 베젤 5mm",ven:"Musikding",sku:"LEDfa5auschw",price:0,hole:8,r:4.9,h:2.5,lr:2.5,top:2.7,band:1.0,la:0,mat:"blackm",shape:"hump",sw:"#222"},   // 사진이 작아 못 잼: LMS 볼록형 값 [추정]
+ {id:"f5",grp:"flat",name:"납작한 금속 베젤 5mm (Warp Pipe)",ven:"LoveMySwitches",sku:"LMS-486",price:1.26,hole:8,r:4.65,h:3.2,lr:2.5,mouth:2.79,la:-1,mat:"chrome",shape:"flat",sw:"#d8d8d8"},   // 바깥 Ø9.3 [인용 LMS], 페달에 단 사진 측정: 원통 높이 약 3.2, 구멍 0.6
+ {id:"p5",grp:"plastic",name:"플라스틱 베젤 5mm (크롬색 도금)",ven:"Tayda",sku:"A-773",price:.04,hole:7.7,r:4.8,h:7.0,lr:2.5,mouth:3.94,band:7,la:-1.5,mat:"chrome",shape:"cup",sw:"#d8d8d8"},   // 사진 300px 거친 측정: 통 모양, 길이/지름 0.7~1.0 → 높이 약 7 (6~9). 흰 부분은 패널 뒤 너트
+ {id:"pk5",grp:"plastic",name:"검정 플라스틱 베젤 5mm",ven:"LoveMySwitches",sku:"LMS-370",price:.175,hole:8,r:5.0,h:5.6,lr:2.5,mouth:4.25,band:.28,la:-2,mat:"blackp",shape:"cup",sw:"#222"},   // 사진 측정(나사 7.8 기준): 테 10.0, 높이 5.5~5.8, 입구 0.85. LED 자리 [추정]
+ {id:"c5",grp:"clip",name:"플라스틱 클립 5mm (도면 치수)",ven:"VCC",sku:"4304MC",price:0,hole:6.45,r:4.04,h:.64,lr:2.5,mat:"blackp",shape:"clip",sw:"#222",fill:1},   // 앞 테 Ø.318 x .025 [인용 VCC_430MC.pdf], LED 돔이 테 앞면에서 시작해 패널 위 약 3.2 [측정: 조립 그림]
+ {id:"l5",grp:"lens",name:"프레넬 렌즈 캡 5mm (낮은 꼴, 도면 치수)",ven:"VCC",sku:"4742",price:0,hole:8,r:4.83,h:2.29,lr:2.5,mat:"lens",shape:"lens",sw:"#eef"},   // Ø.380, 높이 .090, 테 .030 [인용 VCC_474X.pdf], 덮개 밑 r 4.4·구면 [측정]. 패널 .030~.093" → 2.3mm는 여유 0.06
  {id:"lp5",grp:"pipe",name:"라이트 파이프 5mm (도면 치수)",ven:"VCC",sku:"LFC050CTP",price:.61,hole:3.96,r:2.5,h:1.3,lr:2,mat:"lens",shape:"pipe",sw:"#eef",fill:1},
- {id:"ml5",grp:"mlens",name:"크롬 베젤 + 렌즈 5mm",ven:"Musikding",sku:"LEDfasslinse",price:0,hole:8,r:4.8,h:2.6,lr:2.5,mat:"chrome",shape:"mlens",sw:"#d8d8d8"},
- {id:"co5",grp:"collar",name:"검정 칼라 홀더 5mm (도면 치수)",ven:"VCC",sku:"4999-003",price:0,hole:6.35,r:3.96,h:4.75,lr:2.5,mat:"blackp",shape:"collar",sw:"#222",fill:1},
- {id:"hl8",grp:"prewired",name:"배선 완제품 하이 램프 16mm (LED·저항·전선 포함)",ven:"LoveMySwitches",sku:"LMS-575",price:5.6,hole:16,r:8,h:4.5,lr:4,mat:"chrome",shape:"hump",sw:"#d8d8d8"},
+ {id:"ml5",grp:"mlens",name:"크롬 베젤 + 렌즈 5mm",ven:"Musikding",sku:"LEDfasslinse",price:0,hole:8,r:6.2,h:5.9,lr:2.5,mouth:4.65,mat:"chrome",shape:"mlens",sw:"#d8d8d8"},   // 사진 측정(나사 7.8 기준): 머리 약 Ø12.4 x 5.9, 앞 모서리 말림, 렌즈 지름 0.75
+ {id:"co5",grp:"collar",name:"검정 칼라 홀더 5mm (도면 치수)",ven:"VCC",sku:"4999-003",price:0,hole:6.35,r:3.96,h:4.75,lr:2.5,mat:"blackm",shape:"collar",sw:"#222",fill:1},   // 칼라 .312 MAX x .187, 안지름 .205 [인용 VCC_panel_acc.pdf CM4999-00X], 앞끝 모따기 [측정]. LED 돔이 칼라 위로 나옴(높이는 LED에 따라 다름 [추정 2.5])
+ {id:"hl8",grp:"prewired",name:"배선 완제품 하이 램프 16mm (LED·저항·전선 포함)",ven:"LoveMySwitches",sku:"LMS-575",price:5.6,hole:16,r:9.3,h:2.5,lr:4,top:6.6,band:1.1,la:4,mat:"chrome",shape:"hump",sw:"#d8d8d8"},   // 테 Ø18.6, M16, 테 뒤~LED 끝 6.5, 테 두께 2.5 → LED가 테 위 4.0 [인용 LMS-575 도면]. 앞 평면 Ø13.2 [측정: 도면]
  {id:"n5",grp:"none",name:"베젤 없음 (5mm LED만)",ven:"",sku:"",price:0,hole:5,r:0,h:0,lr:2.5,shape:"none",sw:"transparent",fill:1},
 ];
 const BEZG={mlh:"금속 홀더 (MLH형)",cup:"금속 컵형",hump:"금속 볼록형",flat:"금속 납작형",plastic:"플라스틱 + 너트",clip:"플라스틱 클립 + 링",lens:"렌즈 캡",pipe:"라이트 파이프",mlens:"금속 + 렌즈",collar:"나일론 부싱 + 칼라",prewired:"배선 완제품",none:"없음"};
@@ -384,16 +384,16 @@ function lathe(g,pts,m){g.add(new THREE.Mesh(new THREE.LatheGeometry(pts.map(([x
 function buildLed(){if(ledGroup)box.remove(ledGroup);const g=new THREE.Group(),B=bezSel,R=B.r,h=B.h,lr=B.lr,ri=lr+.15;
  if(B.fill){const f=cyl(4.15,.3,caseMat,40);f.position.y=-.13;g.add(f)}
  const S=B.shape;
- if(S==="cup"){const m=bezMat(B),hc=h*.4;lathe(g,[[ri,0],[R,0],[R,hc],[R*.72,h],[ri+.25,h],[ri,h-.5],[ri,0]],m);   // 테: 아래 원통, 위 원뿔, 가운데 LED 구멍
-  ledDome(g,lr,h-lr*.95);ledBody(g,lr,0,h-lr*.95)}
- else if(S==="hump"){const m=bezMat(B),pts=[[ri,0],[R,0]];for(let i=0;i<=8;i++){const a=i/8*Math.PI/2;pts.push([ri+.3+(R-ri-.3)*Math.cos(a),h*.55*Math.sin(a)])}pts.push([ri+.3,h*.55],[ri+.1,h],[ri,h],[ri,0]);lathe(g,pts,m);   // 둥글게 솟은 테, LED 머리가 테 위로 더 나옴
-  ledDome(g,lr,h);ledBody(g,lr,0,h)}
- else if(S==="flat"){const m=bezMat(B);lathe(g,[[ri,0],[R,0],[R,h*.7],[R-.3,h],[ri,h],[ri,0]],m);ledDome(g,lr,h-lr*.6);ledBody(g,lr,0,h-lr*.6)}
- else if(S==="clip"){const m=bezMat(B);lathe(g,[[ri-.05,0],[R,0],[R,h*.6],[R-.2,h],[ri-.05,h],[ri-.05,0]],m);ledBody(g,lr,0,3.2);ledDome(g,lr,3.2)}   // LED 몸통이 패널 위로 솟음 [추정 높이]
- else if(S==="lens"){const m=bezMat(B);m.transparent=true;m.opacity=.35;lathe(g,[[0,0],[R,0],[R,h*.5],[R*.85,h],[0,h]],ledMat[0]);}   // 렌즈 면이 LED 빛으로 빛남, LED는 패널 뒤
- else if(S==="pipe"){lathe(g,[[0,0],[R,0],[R,.6],[R*.8,h],[0,h]],ledMat[0])}   // 라이트 파이프 끝면 (테 0.6 포함 높이 1.3)
- else if(S==="mlens"){const m=bezMat(B);lathe(g,[[ri,0],[R,0],[R,h*.4],[R*.75,h],[ri+.2,h],[ri+.2,h-.3],[ri,h-.3],[ri,0]],m);const L=cyl(ri+.2,.25,ledMat[0],32);L.position.y=h-.45;g.add(L)}   // LED는 렌즈 뒤에 숨음
- else if(S==="collar"){const m=bezMat(B);lathe(g,[[ri,0],[R,0],[R,h],[ri,h],[ri,0]],m);ledDome(g,lr,h-lr*1.1);ledBody(g,lr,0,h-lr*1.1)}   // 칼라가 LED 머리를 감쌈
+ const la=B.la||0,dome=()=>{ledDome(g,lr,h+la-lr);ledBody(g,lr,0,h+la-lr)};   // la: LED 꼭대기가 테 윗면보다 몇 mm 위(음수 = 안쪽 아래)
+ if(S==="cup"){const m=bezMat(B),mo=B.mouth,w=.35,bd=Math.min(B.band||0,h-.3);   // 컵: 띠 거의 없는 원뿔대(또는 통), 넓은 입구 mo, 얇은 벽. LED는 입구 안쪽 아래
+  lathe(g,[[ri,0],[R,0],[R,bd],[bd>=h-.3?R-.3:mo+w,h],[mo,h],[ri,h*.3],[ri,0]],m);dome()}
+ else if(S==="hump"){const m=bezMat(B),tr=Math.max(B.top,ri+.2);lathe(g,[[ri,0],[R,0],[R,B.band],[tr,h],[ri,h],[ri,0]],m);dome()}   // 볼록형·MLH: 아래 원통 띠 + 곧은 원뿔, 꼭대기 좁은 링 (사진·도면 측정)
+ else if(S==="flat"){const m=bezMat(B),mo=B.mouth;lathe(g,[[mo,0],[R,0],[R,h-.3],[R-.3,h],[mo,h],[mo,0]],m);dome()}   // 곧은 원통, 앞 모서리만 모따기
+ else if(S==="clip"){const m=bezMat(B);lathe(g,[[lr+.05,0],[R,0],[R,h],[lr+.05,h],[lr+.05,0]],m);ledBody(g,lr,0,h+.06);ledDome(g,lr,h+.06)}   // 직각 테, LED 돔이 테 앞면에서 시작 (VCC 조립 그림)
+ else if(S==="lens"){const t=.76,rb=4.4,sag=h-t,Rs=(rb*rb+sag*sag)/(2*sag),pts=[[0,0],[R,0],[R,t],[rb,t]];for(let i=1;i<=12;i++){const x=rb*(1-i/12),y=t+Math.sqrt(Rs*Rs-x*x)-(Rs-sag);pts.push([x,y])}lathe(g,pts,ledMat[0])}   // 테 .030 위에 r 4.4 구면 덮개 (VCC 4742). 렌즈 면이 LED 빛으로 빛남, LED는 패널 뒤
+ else if(S==="pipe"){const t=.6,sag=h-t,Rs=(R*R+sag*sag)/(2*sag),pts=[[0,0],[R,0],[R,t]];for(let i=1;i<=12;i++){const x=R*(1-i/12);pts.push([x,t+Math.sqrt(Rs*Rs-x*x)-(Rs-sag)])}lathe(g,pts,ledMat[0])}   // 테 0.6 + 테 가장자리부터 볼록 덮개, 높이 1.3 (VCC LFC050CTP)
+ else if(S==="mlens"){const m=bezMat(B),rr=1,pts=[[ri,0],[R,0],[R,h-rr]];for(let i=1;i<=6;i++){const a=i/6*Math.PI/2;pts.push([R-rr+rr*Math.cos(a),h-rr+rr*Math.sin(a)])}pts.push([B.mouth,h],[B.mouth,h-.4],[ri,h-.4],[ri,0]);lathe(g,pts,m);const L=cyl(B.mouth-.02,.2,ledMat[0],40);L.position.y=h-.62;g.add(L)}   // 원통 + 말린 앞 모서리, 렌즈는 테보다 0.4 낮게. LED는 렌즈 뒤에 숨음
+ else if(S==="collar"){const m=bezMat(B),ci=2.6;lathe(g,[[ci,0],[R,0],[R,h-.7],[2.65,h],[ci,h],[ci,0]],m);ledBody(g,lr,0,h);ledDome(g,lr,h)}   // 칼라 앞끝 모따기, LED 돔이 칼라 위로 나옴
  else{ledDome(g,lr,1.2);ledBody(g,lr,-.4,1.2)}
  g.userData.part="led";onFace(g,PP.led[0],PP.led[1],0);ledGroup=g}
 function setBez(B){bezSel=B;buildLed();$("#curbez").textContent=B.name;
