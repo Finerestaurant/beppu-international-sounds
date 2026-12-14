@@ -701,7 +701,7 @@ $("#applybtn").addEventListener("click",()=>{const r=applyPasted($("#pastebox").
 // ---- 제출: 이름 + 결정 사항 글 + 그 자리에서 찍은 렌더링 2장(비스듬히·윗면) + 올린 그림 원본을 Google Apps Script(사용자 계정의 시트·Drive)로 보낸다.
 //  제출 내역은 누구나 본다(이름·결정 사항·렌더링). 올린 그림 원본은 Drive에만 저장, 공개 안 함. 받는 쪽 코드: beppu-international-sounds/apps-script/Code.gs
 //  SUBMIT_URL 이 비어 있거나 Claude 아티팩트 안(바깥 주소로 못 보냄)이면 제출·내역 칸을 숨긴다
-const SUBMIT_URL="";
+const SUBMIT_URL="https://script.google.com/macros/s/AKfycbw9unj4SMgfr0GhxSyiTublPldIWMUF_oUzJwIOBzbBQKfhcuFiyfJMgVgPUb88gyka/exec";
 const SUBT={need:"이름을 적어 주세요.",sending:"보내는 중…",ok:"제출했어요. 아래 제출 내역에 올라갔어요.",fail:"보내지 못했어요. 잠시 뒤 다시 눌러 주세요.",busy:"지금 제출이 많아요. 1분 뒤 다시 눌러 주세요.",big:"올린 그림이 너무 커요. 더 작은 그림으로 해 주세요.",empty:"아직 제출이 없어요.",load:"불러오는 중…",lfail:"제출 내역을 불러오지 못했어요.",apply:"이 결정 적용하기",show:"결정 사항 보기",n:"건"};
 const subOn=!!SUBMIT_URL&&!window.claude;
 function shot(v){const prev=cam.position.clone();view(v);R.render(S,cam);const w=900,h=Math.round(w*cv.height/cv.width),c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.fillStyle="#eceef0";x.fillRect(0,0,w,h);x.drawImage(cv,0,0,w,h);cam.position.copy(prev);ctl.update();return c.toDataURL("image/jpeg",.85)}
