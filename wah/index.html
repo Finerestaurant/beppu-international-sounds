@@ -693,7 +693,7 @@ function applyPasted(t){const r=readSummary(t);if(!r)return null;const {o,art}=r
 //  제출 내역은 누구나 본다(이름·결정 사항·렌더링). 올린 그림 원본은 Drive에만 저장, 공개 안 함. 받는 쪽 코드: beppu-international-sounds/apps-script/Code.gs
 //  SUBMIT_URL 이 비어 있거나 Claude 아티팩트 안(바깥 주소로 못 보냄)이면 제출·내역 칸을 숨긴다
 const SUBMIT_URL="https://script.google.com/macros/s/AKfycbw9unj4SMgfr0GhxSyiTublPldIWMUF_oUzJwIOBzbBQKfhcuFiyfJMgVgPUb88gyka/exec";
-const SUBT={need:"이름을 적어 주세요.",sending:"보내는 중…",ok:"제출했어요. 아래 제출 내역에 올라갔어요.",fail:"보내지 못했어요. 잠시 뒤 다시 눌러 주세요.",busy:"지금 제출이 많아요. 1분 뒤 다시 눌러 주세요.",big:"올린 그림이 너무 커요. 더 작은 그림으로 해 주세요.",empty:"아직 제출이 없어요.",load:"불러오는 중…",lfail:"제출 내역을 불러오지 못했어요.",apply:"이 결정 적용하기",show:"결정 사항 보기",n:"건"};
+const SUBT={need:"이름을 적어 주세요.",sending:"보내는 중…",ok:"제출했어요. 아래 제출 내역에 올라갔어요.",fail:"보내지 못했어요. 잠시 뒤 다시 눌러 주세요.",busy:"지금 제출이 많아요. 1분 뒤 다시 눌러 주세요.",big:"올린 그림이 너무 커요. 더 작은 그림으로 해 주세요.",empty:"아직 제출이 없어요.",load:"불러오는 중…",lfail:"제출 내역을 불러오지 못했어요.",apply:"이 결정 적용하기",artload:"그림 불러오는 중…",artfail:"그림을 불러오지 못했어요.",show:"결정 사항 보기",n:"건"};
 const subOn=!!SUBMIT_URL&&!window.claude;
 function shot(v){const prev=cam.position.clone();view(v);R.render(S,cam);const w=900,h=Math.round(w*cv.height/cv.width),c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.fillStyle="#eceef0";x.fillRect(0,0,w,h);x.drawImage(cv,0,0,w,h);cam.position.copy(prev);ctl.update();return c.toDataURL("image/jpeg",.85)}
 function fileData(f){return new Promise((ok,no)=>{if(!f)return ok("");const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL(f.type==="image/png"?"image/png":"image/jpeg",.9))};im.onerror=()=>no(new Error("img"));im.src=u})}
@@ -701,7 +701,8 @@ function subMsg(t){const m=$("#submsg");m.hidden=false;m.textContent=t}
 async function submitNow(){const name=$("#subname").value.trim();if(!name){subMsg(SUBT.need);return}
  const b=$("#subbtn");b.disabled=true;subMsg(SUBT.sending);
  try{const art=await fileData(artFile);if(art.length>7.5e6){subMsg(SUBT.big);return}
-  const body=JSON.stringify({name,text:summaryText(),iso:shot("iso"),top:shot("top"),art,artName:artFile?artFile.name:""});
+  const artv=artSel==="up"&&netSrc?netSrc.toDataURL("image/png"):"";   // 배경을 지운 표시용 그림: 「적용」에서 다시 불러온다
+  const body=JSON.stringify({name,text:summaryText(),iso:shot("iso"),top:shot("top"),art,artName:artFile?artFile.name:"",artv});
   const r=await fetch(SUBMIT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body}).then(r=>r.json());
   if(r&&r.ok){subMsg(SUBT.ok);loadList()}else subMsg(r&&r.error==="too many"||r&&r.error==="busy"?SUBT.busy:SUBT.fail)}
  catch(e){subMsg(SUBT.fail)}finally{b.disabled=false}}
@@ -709,8 +710,16 @@ function subCard(it){const d=document.createElement("div");d.className="subcard"
  const im=document.createElement("img");im.alt="";im.loading="lazy";if(/^https:\/\//.test(it.iso||""))im.src=it.iso;let tried=0;im.onerror=()=>{const m=/[?&]id=([\w-]+)/.exec(im.src);if(!tried&&m){tried=1;im.src="https://lh3.googleusercontent.com/d/"+m[1]+"=w600"}else im.style.visibility="hidden"};d.append(im);
  const r=document.createElement("div"),nb=document.createElement("b"),sm=document.createElement("small");nb.textContent=String(it.name||"");const t=new Date(it.time);sm.textContent=isNaN(t)?"":t.toLocaleString();r.append(nb,sm);
  const det=document.createElement("details"),su=document.createElement("summary"),pre=document.createElement("pre");su.textContent=SUBT.show;pre.textContent=String(it.text||"");det.append(su,pre);
- const ap=document.createElement("button");ap.type="button";ap.className="file";ap.textContent=SUBT.apply;ap.style.marginTop="4px";ap.addEventListener("click",()=>{const k=applyPasted(String(it.text||""));subMsg(k?PASTET[k]:PASTET.bad)});
+ const ap=document.createElement("button");ap.type="button";ap.className="file";ap.textContent=SUBT.apply;ap.style.marginTop="4px";ap.addEventListener("click",async()=>{ap.disabled=true;try{const t=String(it.text||"");if(it.art&&/^[\w-]+$/.test(String(it.id||""))){subMsg(SUBT.artload);if(!await loadArtView(it.id,t)){subMsg(SUBT.artfail);return}}const k=applyPasted(t);subMsg(k==="up"&&it.art?PASTET.ok:k?PASTET[k]:PASTET.bad)}finally{ap.disabled=false}});
  r.append(det,ap);d.append(r);return d}
+// 제출 때 저장한 표시용 그림(배경 지운 PNG)을 받아 지금 그림으로 쓴다. 원본은 받지 않는다
+async function loadArtView(id,text){try{const r=await fetch(SUBMIT_URL+"?art="+encodeURIComponent(id)).then(r=>r.json());
+ if(!r||!r.ok||!/^data:image\/png;base64,/.test(r.data||""))return false;
+ const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=r.data});
+ const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext("2d").drawImage(im,0,0);
+ document.querySelectorAll(".sian").forEach(b=>b.setAttribute("aria-pressed","false"));
+ netSrc=c;netFlat=false;netTpl=true;artSel="up";artFile=null;applyNet();apSelect(false);
+ const m=$("#pdfmsg"),line=String(text).split("\n").find(l=>RD.lab.art.some(L=>l.startsWith(L+": ")));m.hidden=false;m.textContent=line?line.slice(line.indexOf(": ")+2):"";return true}catch(e){return false}}
 async function loadList(){const L=$("#sublist");if(!L.children.length)L.textContent=SUBT.load;
  try{const r=await fetch(SUBMIT_URL).then(r=>r.json());L.textContent="";const items=(r&&r.items)||[];$("#curlist").textContent=items.length+SUBT.n;
   if(!items.length){L.textContent=SUBT.empty;return}for(const it of items)L.append(subCard(it))}catch(e){L.textContent=SUBT.lfail}}

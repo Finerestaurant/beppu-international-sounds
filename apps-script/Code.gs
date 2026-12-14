@@ -3,7 +3,8 @@
 // 使い方 (スマホ): ブラウザで script.google.com → 新しいプロジェクト → このファイルの中身を貼り付けて保存 (シート「Beppu Wah 提出」は最初の提出のとき自動でできる)
 //        → デプロイ → 新しいデプロイ → 種類「ウェブアプリ」, 実行ユーザー「自分」, アクセス「全員」 → 承認 → ウェブアプリの URL をコピー
 // 保存先: このスプレッドシートの「submissions」シート (1 提出 = 1 行) と、Drive の「Beppu Wah 提出 写真」フォルダ
-// 公開されるもの: 名前・決定事項の文・レンダリング 2 枚 (サイトの提出一覧に出る)。アップロードされたイラストの原本はフォルダに保存するだけで公開しない
+// 公開されるもの: 名前・決定事項の文・レンダリング 2 枚 (サイトの提出一覧に出る)。背景を抜いた表示用イラスト (art_view) は「この決定を適用」で読み出せる。
+// アップロードされたイラストの原本 (art) はフォルダに保存するだけで公開しない
 const SHEET = 'submissions', FOLDER_PROP = 'folderId', MAX_IMG = 6 * 1024 * 1024, MAX_TEXT = 4000, MAX_NAME = 40, LIST_N = 200, PER_MIN = 20;
 
 function folder_() {
@@ -27,7 +28,8 @@ function book_() {
 function sheet_() {
   const ss = book_();
   let sh = ss.getSheetByName(SHEET);
-  if (!sh) { sh = ss.insertSheet(SHEET); sh.appendRow(['time', 'id', 'name', 'text', 'iso', 'top', 'art', 'art_name']); }
+  if (!sh) { sh = ss.insertSheet(SHEET); sh.appendRow(['time', 'id', 'name', 'text', 'iso', 'top', 'art', 'art_name', 'art_view']); }
+  if (sh.getRange(1, 9).getValue() !== 'art_view') sh.getRange(1, 9).setValue('art_view');
   return sh;
 }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -56,17 +58,28 @@ function doPost(e) {
     const id = Utilities.getUuid().slice(0, 8);
     const iso = img_(d.iso, id + '_iso.jpg', true), top = img_(d.top, id + '_top.jpg', true);
     const art = img_(d.art, id + '_art' + (String(d.art || '').startsWith('data:image/png') ? '.png' : '.jpg'), false);
-    sheet_().appendRow([new Date(), id, cell_(name), cell_(text), iso, top, art, cell_(String(d.artName || '').slice(0, 100))]);
+    const view = img_(d.artv, id + '_view.png', false);
+    sheet_().appendRow([new Date(), id, cell_(name), cell_(text), iso, top, art, cell_(String(d.artName || '').slice(0, 100)), view]);
     return out_({ ok: true, id: id });
   } catch (err) {
     return out_({ ok: false, error: String(err && err.message || err) });
   } finally { lock.releaseLock(); }
 }
-function doGet() {
+function doGet(e) {
   const sh = sheet_(), n = sh.getLastRow();
+  // ?art=<提出 id> : 表示用イラスト (背景を抜いた PNG) を返す。原本は返さない
+  const want = e && e.parameter && e.parameter.art;
+  if (want) {
+    if (n < 2) return out_({ ok: false });
+    const rows = sh.getRange(2, 1, n - 1, 9).getValues();
+    const r = rows.find(x => String(x[1]) === String(want));
+    if (!r || !r[8]) return out_({ ok: false });
+    const blob = DriveApp.getFileById(String(r[8])).getBlob();
+    return out_({ ok: true, data: 'data:image/png;base64,' + Utilities.base64Encode(blob.getBytes()) });
+  }
   if (n < 2) return out_({ ok: true, items: [] });
-  const s = Math.max(2, n - LIST_N + 1), v = sh.getRange(s, 1, n - s + 1, 6).getDisplayValues(), t = sh.getRange(s, 1, n - s + 1, 1).getValues();
+  const s = Math.max(2, n - LIST_N + 1), v = sh.getRange(s, 1, n - s + 1, 9).getDisplayValues(), t = sh.getRange(s, 1, n - s + 1, 1).getValues();
   const th = id => id ? 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w600' : '';
   const strip = x => String(x).replace(/^'/, '');
-  return out_({ ok: true, items: v.map((r, i) => ({ time: new Date(t[i][0]).toISOString(), id: r[1], name: strip(r[2]), text: strip(r[3]), iso: th(r[4]), top: th(r[5]) })).reverse() });
+  return out_({ ok: true, items: v.map((r, i) => ({ time: new Date(t[i][0]).toISOString(), id: r[1], name: strip(r[2]), text: strip(r[3]), iso: th(r[4]), top: th(r[5]), art: !!r[8] })).reverse() });
 }
