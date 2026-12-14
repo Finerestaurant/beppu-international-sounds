@@ -30,6 +30,7 @@ function sheet_() {
   let sh = ss.getSheetByName(SHEET);
   if (!sh) { sh = ss.insertSheet(SHEET); sh.appendRow(['time', 'id', 'name', 'text', 'iso', 'top', 'art', 'art_name', 'art_view']); }
   if (sh.getRange(1, 9).getValue() !== 'art_view') sh.getRange(1, 9).setValue('art_view');
+  if (sh.getRange(1, 10).getValue() !== 'del_hash') sh.getRange(1, 10).setValue('del_hash');
   return sh;
 }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -45,6 +46,19 @@ function img_(dataUrl, name, share) {
   if (share) f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
   return f.getId();
 }
+function hash_(t) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(t))); }
+// 提出した本人 (鍵を持つ端末) だけが消せる。行を消し、写真 4 枚はゴミ箱へ (30 日で消える)
+function delete_(d) {
+  const sh = sheet_(), n = sh.getLastRow();
+  if (n < 2 || !d.id || !d.token) return out_({ ok: false, error: 'not found' });
+  const rows = sh.getRange(2, 1, n - 1, 10).getValues();
+  const i = rows.findIndex(x => String(x[1]) === String(d.id));
+  if (i < 0) return out_({ ok: false, error: 'not found' });
+  if (!rows[i][9] || rows[i][9] !== hash_(d.token)) return out_({ ok: false, error: 'not allowed' });
+  [4, 5, 6, 8].forEach(c => { if (rows[i][c]) { try { DriveApp.getFileById(String(rows[i][c])).setTrashed(true); } catch (e) {} } });
+  sh.deleteRow(i + 2);
+  return out_({ ok: true });
+}
 function doPost(e) {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) return out_({ ok: false, error: 'busy' });
@@ -53,14 +67,16 @@ function doPost(e) {
     if (n >= PER_MIN) return out_({ ok: false, error: 'too many' });
     c.put(k, String(n + 1), 120);
     const d = JSON.parse(e.postData.contents);
+    if (d.action === 'delete') return delete_(d);
     const name = String(d.name || '').trim().slice(0, MAX_NAME), text = String(d.text || '').slice(0, MAX_TEXT);
     if (!name || !text) return out_({ ok: false, error: 'name and text required' });
     const id = Utilities.getUuid().slice(0, 8);
     const iso = img_(d.iso, id + '_iso.jpg', true), top = img_(d.top, id + '_top.jpg', true);
     const art = img_(d.art, id + '_art' + (String(d.art || '').startsWith('data:image/png') ? '.png' : '.jpg'), false);
     const view = img_(d.artv, id + '_view.png', false);
-    sheet_().appendRow([new Date(), id, cell_(name), cell_(text), iso, top, art, cell_(String(d.artName || '').slice(0, 100)), view]);
-    return out_({ ok: true, id: id });
+    const token = Utilities.getUuid();   // 削除の鍵: 提出した端末にだけ返す。シートにはハッシュだけ残す
+    sheet_().appendRow([new Date(), id, cell_(name), cell_(text), iso, top, art, cell_(String(d.artName || '').slice(0, 100)), view, hash_(token)]);
+    return out_({ ok: true, id: id, token: token });
   } catch (err) {
     return out_({ ok: false, error: String(err && err.message || err) });
   } finally { lock.releaseLock(); }

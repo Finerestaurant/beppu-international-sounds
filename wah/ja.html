@@ -61,6 +61,11 @@ h2:first-child{margin-top:0}
 .sec.pop{position:fixed;z-index:30;width:min(360px,calc(100vw - 16px));max-height:min(70svh,560px);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border:2px solid var(--sel);border-radius:14px;padding:0 12px 12px;margin:0;box-shadow:0 10px 30px rgba(0,0,0,.28)}
 .subcard{border:1px solid var(--line);border-radius:10px;padding:8px;margin:8px 0;display:grid;grid-template-columns:96px 1fr;gap:8px;align-items:start}.subcard img{width:96px;height:96px;object-fit:cover;border-radius:8px;background:#eceef0}.subcard b{display:block}.subcard small{color:var(--mute)}.subcard pre{white-space:pre-wrap;font:inherit;font-size:12px;margin:4px 0}.subcard details summary{cursor:pointer;font-size:12px;color:var(--mute)}
 @media(max-width:560px){.cap h1{font-size:18px!important;white-space:nowrap}}
+#subfab{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:2;background:var(--sel);color:#fff;border:0;border-radius:10px;padding:10px 20px;font:inherit;font-weight:700;font-size:15px;min-height:44px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+#subpop{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:3;width:min(320px,calc(100% - 32px));box-sizing:border-box;background:var(--bg);border:2px solid var(--sel);border-radius:12px;padding:12px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+#subpop input{width:100%;box-sizing:border-box;font:inherit;padding:8px;margin-top:4px}
+#subbtn{flex:1;background:var(--sel);color:#fff;border:0;border-radius:8px;font:inherit;font-weight:700;min-height:40px;cursor:pointer}#subbtn:disabled{opacity:.6}
+.subdel{color:var(--sel)!important;border-color:var(--sel)!important}
 .sec.pop>summary{position:sticky;top:0;z-index:2;background:var(--bg);cursor:default;padding:4px 0}
 .sec.pop>summary::before{display:none}
 .sec.pop .popx{display:block}
@@ -101,11 +106,13 @@ h2:first-child{margin-top:0}
     <div id="arthint"><span>ノブ · LED · スイッチ · ケースをタップすると選択・移動できます</span><span id="arthint2" hidden> · イラストもタップで動かせます</span></div>
     <div id="arttool" hidden><span id="arttxt">イラスト選択中 · ドラッグで移動</span><button type="button" data-a="minus" aria-label="小さく">−</button><button type="button" data-a="plus" aria-label="大きく">＋</button><button type="button" data-a="reset">元の位置</button><button type="button" data-a="done" class="ok">完了</button></div>
     <button type="button" id="undo" disabled>↶ 元に戻す</button>
+    <button type="button" id="subfab" hidden>提出</button>
+    <div id="subpop" hidden><label class="lbl" for="subname" style="display:block">名前（提出一覧に公開されます）</label><input id="subname" maxlength="40" autocomplete="nickname"><div style="display:flex;gap:8px;margin-top:8px"><button type="button" id="subbtn">この内容で提出</button><button type="button" class="file" id="subx">閉じる</button></div><p class="note" id="submsg" hidden></p></div>
     <div class="views"><button data-v="iso">斜め</button><button data-v="top">上面</button><button data-v="jack">ジャック側</button><button data-v="left">左側面</button></div>
   </div>
   <aside class="side">
     <details class="sec" id="seclist" open hidden><summary><h2>提出一覧</h2><span class="cur" id="curlist"></span></summary>
-    <div id="subbox" style="margin-bottom:10px"><label class="lbl" for="subname" style="display:block">名前（提出一覧に公開されます）</label><input id="subname" maxlength="40" autocomplete="nickname" style="width:100%;box-sizing:border-box;font:inherit;padding:6px 8px;margin:4px 0 8px"><button type="button" class="file" id="subbtn">この内容で提出</button><p class="note" id="submsg" hidden></p></div>
+    <p class="note" id="listmsg" hidden></p>
     <div id="sublist"></div></details>
     <details class="sec" id="seccase"><summary><h2>ケースの色</h2><i class="sw" id="swcase"></i><span class="cur" id="curcase"></span><button type="button" class="popx" aria-label="閉じる">×</button></summary>
     <div class="now"><i id="nowsw"></i><div><b id="nowname"></b><span id="nowmeta"></span></div></div>
@@ -693,25 +700,33 @@ function applyPasted(t){const r=readSummary(t);if(!r)return null;const {o,art}=r
 //  제출 내역은 누구나 본다(이름·결정 사항·렌더링). 올린 그림 원본은 Drive에만 저장, 공개 안 함. 받는 쪽 코드: beppu-international-sounds/apps-script/Code.gs
 //  SUBMIT_URL 이 비어 있거나 Claude 아티팩트 안(바깥 주소로 못 보냄)이면 제출·내역 칸을 숨긴다
 const SUBMIT_URL="https://script.google.com/macros/s/AKfycbw9unj4SMgfr0GhxSyiTublPldIWMUF_oUzJwIOBzbBQKfhcuFiyfJMgVgPUb88gyka/exec";
-const SUBT={need:"名前を入力してください。",sending:"送信中…",ok:"提出しました。提出一覧に載りました。",fail:"送信できませんでした。少し待ってからもう一度押してください。",busy:"いま提出が混み合っています。1分後にもう一度押してください。",big:"アップロードしたイラストが大きすぎます。もっと小さい画像にしてください。",empty:"まだ提出はありません。",load:"読み込み中…",lfail:"提出一覧を読み込めませんでした。",apply:"この決定を適用",artload:"イラストを読み込み中…",artfail:"イラストを読み込めませんでした。",show:"決定事項を見る",n:"件"};
+const SUBT={need:"名前を入力してください。",sending:"送信中…",ok:"提出しました。提出一覧に載りました。",fail:"送信できませんでした。少し待ってからもう一度押してください。",busy:"いま提出が混み合っています。1分後にもう一度押してください。",big:"アップロードしたイラストが大きすぎます。もっと小さい画像にしてください。",empty:"まだ提出はありません。",load:"読み込み中…",lfail:"提出一覧を読み込めませんでした。",apply:"この決定を適用",artload:"イラストを読み込み中…",artfail:"イラストを読み込めませんでした。",del:"削除",delq:"この提出を削除しますか？元に戻せません。",deleted:"削除しました。",delfail:"削除できませんでした。",show:"決定事項を見る",n:"件"};
 const subOn=!!SUBMIT_URL&&!window.claude;
 function shot(v){const prev=cam.position.clone();view(v);R.render(S,cam);const w=900,h=Math.round(w*cv.height/cv.width),c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.fillStyle="#eceef0";x.fillRect(0,0,w,h);x.drawImage(cv,0,0,w,h);cam.position.copy(prev);ctl.update();return c.toDataURL("image/jpeg",.85)}
 function fileData(f){return new Promise((ok,no)=>{if(!f)return ok("");const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL(f.type==="image/png"?"image/png":"image/jpeg",.9))};im.onerror=()=>no(new Error("img"));im.src=u})}
 function subMsg(t){const m=$("#submsg");m.hidden=false;m.textContent=t}
+function listMsg(t){const m=$("#listmsg");m.hidden=false;m.textContent=t}
+// 이 기기에서 낸 제출의 삭제 열쇠 (서버는 열쇠의 해시만 가짐). 다른 기기·다른 사람의 제출은 지울 수 없다
+const mine=()=>{try{return JSON.parse(localStorage.getItem("bw_mine")||"{}")||{}}catch(e){return {}}},saveMine=M=>{try{localStorage.setItem("bw_mine",JSON.stringify(M))}catch(e){}};
+async function delSub(id,btn){const M=mine();if(!M[id]||!confirm(SUBT.delq))return;btn.disabled=true;
+ try{const r=await fetch(SUBMIT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"delete",id,token:M[id]})}).then(r=>r.json());
+  if(r&&r.ok){delete M[id];saveMine(M);listMsg(SUBT.deleted);loadList()}else listMsg(SUBT.delfail)}catch(e){listMsg(SUBT.delfail)}finally{btn.disabled=false}}
 async function submitNow(){const name=$("#subname").value.trim();if(!name){subMsg(SUBT.need);return}
  const b=$("#subbtn");b.disabled=true;subMsg(SUBT.sending);
  try{const art=await fileData(artFile);if(art.length>7.5e6){subMsg(SUBT.big);return}
   const artv=artSel==="up"&&netSrc?netSrc.toDataURL("image/png"):"";   // 배경을 지운 표시용 그림: 「적용」에서 다시 불러온다
   const body=JSON.stringify({name,text:summaryText(),iso:shot("iso"),top:shot("top"),art,artName:artFile?artFile.name:"",artv});
   const r=await fetch(SUBMIT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body}).then(r=>r.json());
-  if(r&&r.ok){subMsg(SUBT.ok);loadList()}else subMsg(r&&r.error==="too many"||r&&r.error==="busy"?SUBT.busy:SUBT.fail)}
+  if(r&&r.ok){subMsg(SUBT.ok);if(r.id&&r.token){const M=mine();M[r.id]=r.token;saveMine(M)}loadList();setTimeout(()=>{$("#subpop").hidden=true},2500)}else subMsg(r&&r.error==="too many"||r&&r.error==="busy"?SUBT.busy:SUBT.fail)}
  catch(e){subMsg(SUBT.fail)}finally{b.disabled=false}}
 function subCard(it){const d=document.createElement("div");d.className="subcard";
  const im=document.createElement("img");im.alt="";im.loading="lazy";if(/^https:\/\//.test(it.iso||""))im.src=it.iso;let tried=0;im.onerror=()=>{const m=/[?&]id=([\w-]+)/.exec(im.src);if(!tried&&m){tried=1;im.src="https://lh3.googleusercontent.com/d/"+m[1]+"=w600"}else im.style.visibility="hidden"};d.append(im);
  const r=document.createElement("div"),nb=document.createElement("b"),sm=document.createElement("small");nb.textContent=String(it.name||"");const t=new Date(it.time);sm.textContent=isNaN(t)?"":t.toLocaleString();r.append(nb,sm);
  const det=document.createElement("details"),su=document.createElement("summary"),pre=document.createElement("pre");su.textContent=SUBT.show;pre.textContent=String(it.text||"");det.append(su,pre);
- const ap=document.createElement("button");ap.type="button";ap.className="file";ap.textContent=SUBT.apply;ap.style.marginTop="4px";ap.addEventListener("click",async()=>{ap.disabled=true;try{const t=String(it.text||"");if(it.art&&/^[\w-]+$/.test(String(it.id||""))){subMsg(SUBT.artload);if(!await loadArtView(it.id,t)){subMsg(SUBT.artfail);return}}const k=applyPasted(t);subMsg(k==="up"&&it.art?PASTET.ok:k?PASTET[k]:PASTET.bad)}finally{ap.disabled=false}});
- r.append(det,ap);d.append(r);return d}
+ const ap=document.createElement("button");ap.type="button";ap.className="file";ap.textContent=SUBT.apply;ap.style.marginTop="4px";ap.addEventListener("click",async()=>{ap.disabled=true;try{const t=String(it.text||"");if(it.art&&/^[\w-]+$/.test(String(it.id||""))){listMsg(SUBT.artload);if(!await loadArtView(it.id,t)){listMsg(SUBT.artfail);return}}const k=applyPasted(t);listMsg(k==="up"&&it.art?PASTET.ok:k?PASTET[k]:PASTET.bad)}finally{ap.disabled=false}});
+ r.append(det,ap);
+ if(mine()[it.id]){const del=document.createElement("button");del.type="button";del.className="file subdel";del.textContent=SUBT.del;del.style.margin="4px 0 0 6px";del.addEventListener("click",()=>delSub(it.id,del));r.append(del)}
+ d.append(r);return d}
 // 제출 때 저장한 표시용 그림(배경 지운 PNG)을 받아 지금 그림으로 쓴다. 원본은 받지 않는다
 async function loadArtView(id,text){try{const r=await fetch(SUBMIT_URL+"?art="+encodeURIComponent(id)).then(r=>r.json());
  if(!r||!r.ok||!/^data:image\/png;base64,/.test(r.data||""))return false;
@@ -723,7 +738,8 @@ async function loadArtView(id,text){try{const r=await fetch(SUBMIT_URL+"?art="+e
 async function loadList(){const L=$("#sublist");if(!L.children.length)L.textContent=SUBT.load;
  try{const r=await fetch(SUBMIT_URL).then(r=>r.json());L.textContent="";const items=(r&&r.items)||[];$("#curlist").textContent=items.length+SUBT.n;
   if(!items.length){L.textContent=SUBT.empty;return}for(const it of items)L.append(subCard(it))}catch(e){L.textContent=SUBT.lfail}}
-if(subOn){$("#subbox").hidden=false;$("#seclist").hidden=false;$("#subbtn").addEventListener("click",submitNow);loadList()}
+if(subOn){$("#subfab").hidden=false;$("#seclist").hidden=false;$("#subbtn").addEventListener("click",submitNow);
+ $("#subfab").addEventListener("click",()=>{const P=$("#subpop");P.hidden=!P.hidden;if(!P.hidden)$("#subname").focus()});$("#subx").addEventListener("click",()=>{$("#subpop").hidden=true});loadList()}
 function summaryText(){return SUMT.title+"\n"+summaryRows().map(r=>`${r[0]}: ${r[1]}`).join("\n")}
 }
 </script>
