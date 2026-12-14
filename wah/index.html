@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Beppu Wah 케이스 미리보기</title>
+<meta name="claude:search" content="Beppu Wah 오토 와우 페달의 125B 케이스를 3D로 돌려 보는 미리보기. 케이스 도장 색과 노브를 고르고, 받은 시안 그림을 노브 2개·풋스위치·LED 자리가 뚫린 케이스에 입혀 보여 주고, 그림과 부품을 끌어 옮겨 볼 수 있다. 페달 케이스 색상 견본, 인클로저 아트 목업.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool for choosing a finish and checking artwork
+   IDEA a paint-chip counter: chips on the right, the drilled case under a lamp on the left
+   PICTURE the 3D case with knobs, switch, LEDs and jacks, recoloured live
+   COLOUR white counter, ink #15171a, one signal red #d2381f for selection
+   TYPE IBM Plex Sans KR for both
+   LAYOUT laptop: 3D left 62%, chip panel right; phone: 3D on top (sticky), chips below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#15171a,#eceef0);--mute:light-dark(#5a6068,#a2a8b0);--line:light-dark(#e3e5e8,#2a2e33);--panel:light-dark(#f5f6f7,#1a1d21);--sel:light-dark(#d2381f,#ff6a4d);--stage:light-dark(#eceeef,#1b1e22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+@media(min-width:761px){html,body{overflow:hidden}.app{position:fixed;inset:0;height:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+.app{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);height:100%}
+.stage{position:relative;background:var(--stage)}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.cap{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:calc(14px + env(safe-area-inset-top,0px));right:16px;pointer-events:none}
+.cap h1{font-size:clamp(24px,3vw,36px);line-height:1.05;letter-spacing:-.02em;margin:0}
+.cap p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.cap b{color:var(--ink)}
+#undo{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top,0px));min-height:44px;z-index:2;touch-action:manipulation}#undo:disabled{opacity:.4;cursor:default}
+.views{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;flex-wrap:wrap}
+button,.file{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer;min-height:40px}
+button:hover,.file:hover{border-color:var(--ink)}
+button:focus-visible,.file:focus-within{outline:2px solid var(--sel);outline-offset:2px}
+.side{overflow-y:auto;border-left:1px solid var(--line);padding:18px max(16px,env(safe-area-inset-right,0px)) 32px 18px}
+h2{font-size:17px;margin:18px 0 8px}
+h2:first-child{margin-top:0}
+.sec{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+.sec>summary{list-style:none;display:flex;align-items:baseline;gap:10px;cursor:pointer;padding:6px 0;min-height:40px}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(-45deg);transition:transform .15s;flex:none;align-self:center}
+.sec[open]>summary::before{transform:rotate(45deg)}
+.sec>summary h2{margin:0}
+.sec>summary .sw{width:16px;height:16px;border-radius:4px;border:1px solid var(--line);flex:none;align-self:center;margin-right:-4px}
+.sec>summary .cur{color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sec>summary:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
+.now{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;padding:10px;background:var(--panel);border-radius:10px}
+.now i{width:48px;height:48px;border-radius:8px;border:1px solid var(--line)}
+.now b{display:block;font-size:16px}.now span{color:var(--mute);font-size:13px}
+.grp{margin:12px 0 4px;font-size:13px;color:var(--mute)}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px}
+.kgrp{border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:0 10px}.kgrp>summary{display:flex;align-items:center;gap:10px;cursor:pointer;padding:8px 0;list-style:none}.kgrp>summary::-webkit-details-marker{display:none}.kgrp>summary img{width:44px;height:44px;border-radius:8px;object-fit:cover;background:#fff;border:1px solid var(--line)}.kgrp>summary .kdot{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);flex:none;box-shadow:inset 0 0 0 9px rgba(0,0,0,.06)}.kgrp>summary b{font-size:14px}.kgrp>summary small{margin-left:auto;opacity:.6;font-size:12px}.kgrp[open]>summary{border-bottom:1px solid var(--line);margin-bottom:8px}.kgrp>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg);margin:0 6px 5px 10px;flex:none;transition:transform .15s}.kgrp[open]>summary::after{transform:rotate(-135deg);margin-bottom:-5px}.kgrp>summary:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.bchip[aria-pressed="true"]{outline:2px solid var(--sel);outline-offset:1px}
+/* 지금 고른 부품이 든 상자를 눈에 띄게 (접힌 묶음도 포함) */
+.fgrp:has([aria-pressed="true"]),.kgrp:has([aria-pressed="true"]){border-color:var(--sel);box-shadow:0 0 0 2px var(--sel);background:color-mix(in srgb,var(--sel) 9%,transparent)}
+.kgrp:has([aria-pressed="true"]) .fgrp:has([aria-pressed="true"]){background:var(--bg)}
+.bchip[aria-pressed="true"]{background:color-mix(in srgb,var(--sel) 9%,transparent)}
+#arthint{position:absolute;left:0;right:0;margin:0 auto;width:fit-content;top:calc(64px + env(safe-area-inset-top,0px));background:color-mix(in srgb,var(--ink) 82%,transparent);color:var(--bg);font-size:13px;padding:6px 12px;border-radius:999px;pointer-events:none;text-align:center;max-width:calc(100% - 24px)}
+#arttool{position:absolute;left:0;right:0;margin:0 auto;width:fit-content;bottom:calc(64px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:6px;background:var(--bg);border:2px solid var(--sel);border-radius:12px;padding:6px 8px;box-shadow:0 4px 14px rgba(0,0,0,.18);max-width:calc(100% - 24px);flex-wrap:wrap;justify-content:center}
+#arttool[hidden],#arthint[hidden]{display:none}
+/* 3D에서 부품을 누르면 그 옆에 뜨는 고르기 창 (옆 목록의 같은 칸을 띄워 쓴다) */
+.popx{display:none;margin-left:auto;align-self:center;min-width:44px;min-height:44px;padding:0;font-size:22px;line-height:1;border:0;background:none}
+.sec.pop{position:fixed;z-index:30;width:min(360px,calc(100vw - 16px));max-height:min(70svh,560px);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border:2px solid var(--sel);border-radius:14px;padding:0 12px 12px;margin:0;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.sec.pop>summary{position:sticky;top:0;z-index:2;background:var(--bg);cursor:default;padding:4px 0}
+.sec.pop>summary::before{display:none}
+.sec.pop .popx{display:block}
+#seccase:not(.pop),#secknob:not(.pop),#secled:not(.pop){display:none}
+#arttool.part [data-a="minus"],#arttool.part [data-a="plus"]{display:none}
+#arttool span{font-size:13px;font-weight:600;color:var(--sel);padding:0 4px;-webkit-user-select:none;user-select:none}
+@media(pointer:coarse){.views button{min-height:44px;min-width:44px}.sian{min-height:44px}}
+#arttool button{font:inherit;font-size:15px;min-width:44px;min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;padding:0 10px}
+#arttool button.ok{background:var(--sel);border-color:var(--sel);color:#fff;font-weight:600}
+.sian[aria-pressed="true"]{outline:2px solid var(--sel);outline-offset:1px;background:color-mix(in srgb,var(--sel) 9%,transparent)}
+.fgrp:has([aria-pressed="true"])>h3::after,.kgrp:has([aria-pressed="true"])>summary b::after{content:"✓";color:var(--sel);font-weight:700;margin-left:6px}
+.chip{all:unset;cursor:pointer;aspect-ratio:1;border-radius:50%;border:1px solid var(--line);position:relative}
+.chip[aria-pressed=true]{outline:3px solid var(--sel);outline-offset:2px}
+.chip:focus-visible{outline:3px solid var(--sel)}
+.chip.fast::after{content:"";position:absolute;right:1px;top:1px;width:7px;height:7px;border-radius:50%;background:var(--sel);border:1px solid #fff}
+.opts label{display:flex;gap:8px;align-items:center;padding:6px 0;cursor:pointer}
+.opts input{width:18px;height:18px;accent-color:var(--sel)}
+.file{display:flex;flex-direction:column;gap:2px;cursor:pointer}
+.file input{position:absolute;width:1px;height:1px;opacity:0}
+.file small{color:var(--mute);font-size:12px}
+.file.has small{color:var(--sel)}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.fgrp{border:1px solid var(--line);border-radius:12px;padding:10px 10px 0;margin:10px 0;overflow:hidden}
+.fgrp h3{font-size:14px;font-weight:600;margin:0 0 6px;color:var(--ink)}.fgrp h3 small{font-weight:400;font-size:12px;color:var(--mute);margin-left:4px}
+.lbl{font-size:11px;letter-spacing:.02em;color:var(--mute);margin:0 0 5px}
+.real{background:var(--panel);margin:10px -10px 0;padding:8px 10px 10px;border-top:1px dashed var(--line)}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pgrid figure{margin:0}.pgrid img{width:100%;height:auto;display:block;border-radius:2px;border:3px solid #fff;box-shadow:0 0 0 1px var(--line);box-sizing:border-box}.pgrid figcaption{font-size:11px;color:var(--mute);margin-top:3px;line-height:1.25}
+.sub{font-size:13px;font-weight:600;margin:14px 0 0}
+[hidden]{display:none!important}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);pointer-events:none}
+@media(max-width:900px){.app{display:block;height:auto}.stage{position:sticky;top:0;height:58svh;z-index:1}.side{border-left:0;padding-left:max(16px,env(safe-area-inset-left,0px))}.cap p{display:none}}
+</style>
+<div class="app">
+  <div class="stage">
+    <canvas id="c" aria-label="125B 케이스 3D 미리보기"></canvas>
+    <div id="load">3D 모델 불러오는 중…</div>
+    <div class="cap"><h1>Beppu Wah 케이스 미리보기</h1><p>드래그로 돌리기 · 두 손가락으로 확대 · 지금: <b id="capname"></b></p></div>
+    <div id="arthint"><span>노브 · LED · 스위치 · 케이스를 누르면 고르고 옮길 수 있어요</span><span id="arthint2" hidden> · 그림도 누르면 옮겨져요</span></div>
+    <div id="arttool" hidden><span id="arttxt">그림 선택됨 · 끌어서 옮기기</span><button type="button" data-a="minus" aria-label="작게">−</button><button type="button" data-a="plus" aria-label="크게">＋</button><button type="button" data-a="reset">처음 자리로</button><button type="button" data-a="done" class="ok">완료</button></div>
+    <button type="button" id="undo" disabled>↶ 실행 취소</button>
+    <div class="views"><button data-v="iso">비스듬히</button><button data-v="top">윗면</button><button data-v="jack">잭 쪽</button><button data-v="left">왼쪽 옆</button></div>
+  </div>
+  <aside class="side">
+    <details class="sec" id="seccase"><summary><h2>케이스 색</h2><i class="sw" id="swcase"></i><span class="cur" id="curcase"></span><button type="button" class="popx" aria-label="닫기">×</button></summary>
+    <div class="now"><i id="nowsw"></i><div><b id="nowname"></b><span id="nowmeta"></span></div></div>
+    <div id="chips"></div>
+    <p class="note">빨간 점 = Tayda가 빨리 나온다고 권하는 색. 화면 색은 PANTONE 번호와 이름으로 맞춘 근사치예요. Tayda도 "ACTUAL PRODUCT COLOR MAY VARY SLIGHTLY"라고 적어요. 목록은 2026-12-04 기준. 동그라미 = 고를 수 있는 색, 네모 사진 = Tayda 상품 사진(실물, 참고용).</p>
+    </details>
+    <details class="sec" id="secknob"><summary><h2>노브</h2><i class="sw" id="swknob"></i><span class="cur" id="curknob"></span><button type="button" class="popx" aria-label="닫기">×</button></summary>
+    <p class="note" style="margin-top:0" id="knobmeta" hidden></p>
+    <p class="note" id="knobwarn" hidden style="color:var(--sel)"></p>
+    <div id="knobs"></div>
+    </details>
+    <details class="sec" id="secled"><summary><h2>LED 색</h2><i class="sw" id="swled"></i><span class="cur" id="curled"></span><button type="button" class="popx" aria-label="닫기">×</button></summary>
+    <section class="fgrp"><div class="lbl">색 고르기 (누르면 바뀜)</div><div class="chips ledchips" data-i="0"></div></section>
+    <p class="note">켜진 모습으로 보여 줘요. 화면의 빛 색은 근사치예요.</p>
+    <section class="fgrp"><h3>LED 베젤 <small id="curbez"></small></h3><div class="lbl">모양 고르기 (누르면 바뀜)</div><div id="bezlist" style="display:flex;flex-direction:column;gap:6px"></div></section>
+    <p class="note">베젤마다 케이스 구멍 크기가 달라요(목록의 구멍 값). "도면 치수"라고 적힌 두 가지는 Tayda 도면대로, 나머지는 사진을 보고 비슷하게 그렸어요.</p>
+    </details>
+    <details class="sec"><summary><h2>결정 사항</h2></summary>
+    <p class="note" id="sumbox" style="margin-top:0;white-space:pre-line;color:var(--ink)"></p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="file" id="pdfbtn">결정 사항 PDF 내려받기</button><button type="button" class="file" id="copybtn">글자로 복사</button></div>
+    <p class="note" id="summsg" hidden></p>
+    <label class="lbl" for="pastebox" style="display:block;margin-top:10px">결정 사항 붙여넣기</label><textarea id="pastebox" rows="3" style="width:100%;box-sizing:border-box;font:inherit;font-size:13px" placeholder="&quot;글자로 복사&quot;로 받은 결정 사항을 그대로 붙여넣고 적용을 누르세요"></textarea>
+    <button type="button" class="file" id="applybtn">적용</button>
+    <img id="sumimg" alt="" hidden style="width:100%;border:1px solid var(--line);border-radius:8px;margin-top:6px">
+    </details>
+    <h2>그림 (UV 인쇄)</h2>
+    <div class="opts" hidden>
+      <label><input type="checkbox" id="sample"> 예시 글자 보기 (노브 이름·제품명)</label>
+      <label><input type="checkbox" id="guide"> 템플릿 안내선 겹쳐 보기</label>
+      <label><input type="checkbox" id="white" checked> 흰 밑칠 (RDG_WHITE)</label>
+    </div>
+    <div class="lbl">시안 보기 (누르면 바로 입혀져요)</div>
+    <div id="sians" style="display:flex;gap:8px;margin:4px 0 10px"></div>
+    <label class="file" id="fIMG" style="margin-bottom:6px;display:flex;justify-content:center;font-weight:600;border-style:dashed;padding:14px 12px"><span>그림을 여기 올리세요</span><input type="file" accept="image/*" id="imgin"></label>
+    <p class="note" style="margin:0 0 6px">PNG·JPG 그림 파일을 그대로 올리면 돼요. 배경색을 찾아 빼고, 그 색에 가장 가까운 케이스 색을 골라 윗면 가운데에 맞춰 넣어요.</p>
+    <p class="note" id="pdfmsg" hidden></p>
+  </aside>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+// [name, sku, price, hex, finish]  finish: gloss matte sand hammer metal candy clear raw glow
+const G = [
+ ["무도장 (주문한 것)", [["Bare aluminum","A-5165",5.49,"#c4c8cc","raw"]]],
+ ["단색", [["White","A-5168",5.99,"#f3f3f0","gloss"],["Black","A-5169",5.99,"#15181c","gloss"],["Grey","A-5832",5.99,"#d0d0cd","gloss"],["Cream","A-5837",5.99,"#f1e8cf","gloss"],["Red","A-5192",5.99,"#c8322b","gloss"],["Burnt Orange","A-5802",5.99,"#d4501a","gloss"],["Yellow","A-5180",5.99,"#fcd116","gloss"],["Lawn Green","A-5850",5.99,"#71b62c","gloss"],["Green","A-5184",5.99,"#00954a","gloss"],["Light Sky Blue","A-5819",5.99,"#9dd3e8","gloss"],["Blue","A-5176",5.99,"#2a5c9a","gloss"],["Violet","A-5821",5.99,"#8a4b9a","gloss"],["Light Pink","A-5815",5.99,"#f2b9c8","gloss"],["Viva Magenta","A-7377",5.99,"#bb2649","gloss"],["Ball Silver","A-5825",5.99,"#a9abae","metal"],["Winked Silver","A-6557",5.99,"#b9bdc1","metal"],["Glimmer Brown Sugar","A-6564",5.99,"#7b4c2e","metal"]]],
+ ["무광", [["Matte White","A-5931",5.99,"#f0f0ec","matte"],["Matte Black","A-5869",5.99,"#1b1c1e","matte"],["Matte Dark Gray","A-5865",5.99,"#63666a","matte"],["Matte Light Blue","A-5857",5.99,"#4db5cc","matte"],["Matte Violet","A-5861",5.99,"#7a5aa3","matte"],["Matte Orange","A-5873",5.99,"#e9771e","matte"],["Matte Army Green","A-5936",5.99,"#4d5424","matte"]]],
+ ["무광 샌드 텍스처", [["Matte White Sand","A-6628",5.99,"#efefea","sand",1],["Matte Black Sand","A-5881",5.99,"#1c1d1f","sand",1],["Matte Red Sand","A-6633",5.99,"#b62d27","sand",1],["Matte Orange Sand","A-6636",5.99,"#e2681f","sand",1],["Matte Grey Sand","A-6639",5.99,"#8c8e91","sand",1],["Cream Sand","A-8954",6.99,"#efe5c9","sand"],["Pastel Pink Sand","A-8915",6.99,"#f1c0cb","sand"],["Matte Pink Sand","A-8220",6.99,"#e491ad","sand"],["Matte Sky Blue Sand","A-8212",6.99,"#88c4e4","sand"],["Sulphur Yellow Sand","A-8430",6.99,"#e3d23c","sand"],["Matte Green Sand","A-8198",6.99,"#3e7b3c","sand"],["Matte Army Green Sand","A-8876",6.99,"#4d5424","sand"],["Matte Brown Sand","A-8205",6.99,"#6a4a34","sand"],["Matte Dark Gray Sand","A-8972",6.99,"#4b4d50","sand"]]],
+ ["파스텔", [["Pastel Pink","A-6942",6.99,"#f4d9de","gloss"],["Pastel Light Green","A-6871",6.99,"#bfe3c8","gloss"],["Pastel Violet","A-6855",6.99,"#cbb0d2","gloss"],["Tiffany Blue","A-8869",6.99,"#81d6cd","gloss"],["Fuchsia Pink","A-8925",6.99,"#d2287c","gloss"],["Pearl Gray","A-6903",6.99,"#c8c7c2","metal"]]],
+ ["해머 (두드린 무늬)", [["White Hammer","A-8157",6.99,"#e8e8e4","hammer"],["Black Hammer","A-8279",6.99,"#26282b","hammer"],["Silver Hammer","A-6959",6.99,"#a7abb0","hammer"],["Silver Gray Hammer","A-8164",6.99,"#878b90","hammer"],["Matte Gray Hammer","A-8437",6.99,"#6c6f73","hammer"],["Blue Hammer","A-8094",6.99,"#2f5f8f","hammer"],["Purple Hammer","A-8415",6.99,"#5c3f7a","hammer"],["Yellow Hammer","A-8679",6.99,"#d9b62c","hammer"],["Emerald Green Hammer","A-8672",6.99,"#1f7a55","hammer"],["Olive Green Hammer","A-8653",6.99,"#5f6532","hammer"],["Copper Hammer","A-5877",6.99,"#a5653a","hammer"]]],
+ ["메탈릭·캔디", [["Matte Chrome","A-8883",6.99,"#b8bbbf","metal"],["Chromium","A-6608",6.99,"#d6d9dc","chrome"],["Metallic Black","A-8455",6.99,"#2a2c30","metal"],["Metallic Candy Black","A-8971",6.99,"#1e1f24","candy"],["Metallic Brown","A-8286",6.99,"#6b4630","metal"],["Champagne","A-8448",6.99,"#c9b48e","metal"],["Metallic Dark Champagne","A-7082",6.99,"#9c8462","metal"],["Metallic Light Gold","A-6614",6.99,"#d8c07a","metal"],["Metallic Gold","A-6611",6.99,"#c9a23f","metal"],["Metallic Yellow Gold","A-8609",6.99,"#d7ad2d","metal"],["Metallic Orange","A-8944",6.99,"#d9661f","metal"],["Metallic Candy Red","A-7161",6.99,"#a5121c","candy"],["Metallic Candy Purple","A-7251",6.99,"#5a1f7a","candy"],["Metallic Candy Blue","A-7244",6.99,"#173f9c","candy"],["Metallic Candy Gold","A-6861",6.99,"#c88a18","candy"],["Metallic Candy Yellow","A-6620",6.99,"#e0b818","candy"],["Metallic Silver water texture","A-8601",6.99,"#b2b6ba","hammer"],["Metallic Clear","A-7465",6.99,"#c8ccd0","chrome"]]],
+ ["투명 코팅·특수", [["Glossy Clear","A-7089",6.99,"#c6cace","clear"],["Matte Clear","A-6916",6.99,"#bfc3c7","raw"],["Glow in the dark","A-6948",7.99,"#d9ecc4","glow"],["Glowing Light Green","A-7556",7.99,"#b9f05a","glow"],["Metallic Candy Green","A-7549",7.99,"#167a2e","candy"],["Metallic Candy Pink","A-7392",7.99,"#c2246e","candy"],["Metallic Dark Gold","A-6617",7.99,"#9e7a2a","metal"]]],
+];
+const FIN = {gloss:[.22,0],matte:[.75,0],sand:[.95,0],hammer:[.45,.2],metal:[.35,.4],candy:[.18,.35],chrome:[.15,.55],clear:[.3,.5],raw:[.45,.5],glow:[.6,0]};
+const FIN_KO = {gloss:"유광",matte:"무광",sand:"샌드 텍스처",hammer:"해머",metal:"메탈릭",candy:"캔디",chrome:"크롬",clear:"투명 코팅",raw:"알루미늄",glow:"야광"};
+const ALL = G.flatMap(g=>g[1]);
+const $ = s=>document.querySelector(s);
+
+// 면: 그림판 크기(mm), 구멍(그림판 중심 기준 mm, 지름), 3D 위치는 아래 place()
+const H = 35.3;
+const SIDES = {
+ A:{w:62,h:117,name:"윗면",holes:[[-16.5,41.15,8],[16.5,41.15,8],[0,50,8],[0,-42,12.5]]},
+ B:{w:57,h:33,name:"잭 쪽",holes:[[-15,-6.6,10],[0,-5.6,[10,12]],[15,-6.6,10]]},   // 정면에서 본 방향: IN(-15) 왼쪽, OUT(+15) 오른쪽
+ C:{w:111,h:33,name:"왼쪽 옆",holes:[]},
+ D:{w:57,h:33,name:"풋스위치 쪽",holes:[]},
+ E:{w:111,h:33,name:"오른쪽 옆",holes:[]},
+};
+const V3 = (x,y,z)=>new THREE.Vector3(x,y,z);
+// 모델 좌표: X 길이(+X 잭 쪽), Y 깊이(윗면 바깥 -35.3, 열린 쪽 0), Z 폭. u = 그림 오른쪽, v = 그림 위쪽
+// 옆면은 아래(열린 쪽)로 갈수록 바깥으로 기운다(Tayda 도면: 바깥 윗면 쪽 119.8 x 64.7 → 열린 쪽 122.1 x 67). r = [윗면 쪽, 열린 쪽] 반폭
+const PLACE = {
+ A:{o:V3(0,-H-.06,0),u:V3(0,0,-1),v:V3(1,0,0)},
+ B:{o:V3(0,-H/2,0),u:V3(0,0,1),v:V3(0,-1,0),n:V3(1,0,0),r:[59.9,61.05]},
+ D:{o:V3(0,-H/2,0),u:V3(0,0,-1),v:V3(0,-1,0),n:V3(-1,0,0),r:[59.9,61.05]},
+ C:{o:V3(0,-H/2,0),u:V3(-1,0,0),v:V3(0,-1,0),n:V3(0,0,1),r:[32.35,33.5]},
+ E:{o:V3(0,-H/2,0),u:V3(1,0,0),v:V3(0,-1,0),n:V3(0,0,-1),r:[32.35,33.5]},
+};
+const outer=(r,depth)=>r[0]+(r[1]-r[0])*depth/H;
+
+const cv = $("#c");
+const R = new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.outputEncoding = THREE.sRGBEncoding;
+R.toneMapping = THREE.NoToneMapping;   // 색을 그대로 (ACES는 채도를 낮춤)
+const S = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(30,1,1,2000);
+const ctl = new THREE.OrbitControls(cam,cv);
+ctl.enableDamping = true; ctl.minDistance = 110; ctl.maxDistance = 700;
+
+// 조명 (환경 반사 맵은 일부 기기에서 검게 나와 쓰지 않음)
+// 입체감: 윤곽선 대신 그림자. 해(sun)가 노브·스위치 그림자를 케이스에, 케이스 그림자를 바닥에 떨군다. 보조광은 약하게 해서 면마다 밝기가 달라 보이게.
+S.add(new THREE.HemisphereLight(0xffffff,0x555555,.5));
+{const f=new THREE.DirectionalLight(0xffffff,.4);f.position.set(160,60,-120);S.add(f);const b=new THREE.DirectionalLight(0xffffff,.3);b.position.set(-40,-80,-200);S.add(b)}
+const sun = new THREE.DirectionalLight(0xffffff,1.15); sun.position.set(-120,200,140); S.add(sun);
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.radius=4;sun.shadow.bias=-.0004;sun.shadow.normalBias=.6;
+{const c=sun.shadow.camera;c.left=-130;c.right=130;c.top=130;c.bottom=-130;c.near=10;c.far=700;c.updateProjectionMatrix()}
+// 광원은 보는 사람 기준으로 고정: 페달을 돌리면(카메라가 돌면) 조명도 같은 각도만큼 따라 돌아서, 화면에서는 빛이 늘 같은 쪽(왼쪽 위 앞)에서 온다 → 그림자가 페달에 붙어 다니지 않는다
+const LIGHTS=[];S.traverse(o=>{if(o.isDirectionalLight)LIGHTS.push([o,o.position.clone()])});const AZ0=Math.atan2(175,230);   // 기준 = '비스듬히' 보기의 카메라 방향
+const aimLights=()=>{const th=Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z)-AZ0,c=Math.cos(th),n=Math.sin(th);for(const [l,p] of LIGHTS)l.position.set(p.x*c+p.z*n,p.y,-p.x*n+p.z*c)};
+{const g=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.ShadowMaterial({opacity:.2}));g.rotation.x=-Math.PI/2;g.position.y=-H/2-4.05;g.receiveShadow=true;S.add(g)}   // 바닥(그림자만 보임). 페달은 y -H/2-4(뚜껑 밑) ~ +H/2 에 있다
+const markShadow=()=>S.traverse(o=>{if(o.isMesh&&!o.userData.sh&&o.material&&!o.material.isShadowMaterial){o.userData.sh=1;o.castShadow=!o.material.map;o.receiveShadow=true}});   // 나중에 불러온 부품도
+
+const box = new THREE.Group(); box.rotation.x = Math.PI; S.add(box);   // 윗면이 위로
+const caseMat = new THREE.MeshStandardMaterial({color:0xcccccc});
+const lidMat = caseMat;
+
+// 질감용 범프 (샌드·해머)
+function noiseTex(kind){
+ const n=256,c=document.createElement("canvas");c.width=c.height=n;const x=c.getContext("2d");const d=x.createImageData(n,n);let s=7;
+ const r=()=>(s=s*16807%2147483647)/2147483647;
+ if(kind==="sand"){for(let i=0;i<n*n;i++){const v=110+r()*145;d.data.set([v,v,v,255],i*4)}x.putImageData(d,0,0)}
+ else{x.fillStyle="#888";x.fillRect(0,0,n,n);for(let i=0;i<140;i++){const px=r()*n,py=r()*n,rr=8+r()*16;const g=x.createRadialGradient(px,py,0,px,py,rr);g.addColorStop(0,"#fff");g.addColorStop(1,"rgba(136,136,136,0)");x.fillStyle=g;x.beginPath();x.arc(px,py,rr,0,7);x.fill()}}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;
+}
+const BUMP = {sand:noiseTex("sand"),hammer:noiseTex("hammer")};
+function boxUV(geo,period){
+ const p=geo.attributes.position,n=geo.attributes.normal,uv=new Float32Array(p.count*2);
+ for(let i=0;i<p.count;i++){const ax=Math.abs(n.getX(i)),ay=Math.abs(n.getY(i)),az=Math.abs(n.getZ(i));let a,b;
+  if(ax>=ay&&ax>=az){a=p.getY(i);b=p.getZ(i)}else if(ay>=az){a=p.getX(i);b=p.getZ(i)}else{a=p.getX(i);b=p.getY(i)}
+  uv[i*2]=a/period;uv[i*2+1]=b/period}
+ geo.setAttribute("uv",new THREE.BufferAttribute(uv,2));
+}
+
+// 바깥 부품 (노브 Tayda A-7150 Ø12.7 x 15.7, 그 밖은 추정 크기)
+const black = new THREE.MeshStandardMaterial({color:0x111111,roughness:.45});
+const chrome = new THREE.MeshStandardMaterial({color:0xd8d8d8,metalness:.55,roughness:.22});
+const white = new THREE.MeshStandardMaterial({color:0xf4f4f4,roughness:.4});
+const ledOn = new THREE.MeshStandardMaterial({color:0xff3322,emissive:0xff2a10,emissiveIntensity:.55,roughness:.3});
+const ledOff = new THREE.MeshStandardMaterial({color:0x772222,roughness:.3,transparent:true,opacity:.85});
+function cyl(r,h,mat,seg=40,r2=r){const m=new THREE.Mesh(new THREE.CylinderGeometry(r2,r,h,seg),mat);return m}
+function onFace(obj,x,y,h0){ // 그림판 좌표(x 오른쪽, y 위=잭 쪽) → 윗면 바깥, 위로 h0
+ obj.position.set(y,-H-h0,-x); obj.rotation.x=Math.PI; box.add(obj);
+}
+// 노브: Tayda 실제 제품. 화면에서는 축 종류를 구별하지 않는다(사용자 결정 2026-12-13). shaft 는 주문할 때 포트 축을 맞추려고 남긴 값(없으면 6.35mm 매끈한 축, t18 = 톱니 축, d = D자 축). 치수는 상품 페이지 [인용]
+const KNOBS = [
+ {id:"1900al",line:"#f4f4f4",name:"1900H 알루미늄",d:12.7,h:15.7,price:1.09,shape:"flute",metal:1,note:"주문한 것(검정)",cols:[["Black","A-7150","#1d1e20"],["Silver","A-7149","#c9ccd0"],["Gold","A-7148","#c9a443"],["Blue","A-7147","#2f5fae"],["Red","A-7146","#b8302b"]]},
+ {id:"1900pl",line:"#f4f4f4",name:"1900H 플라스틱",d:12.7,h:15.8,price:.42,shape:"flute",metal:0,note:"도면 1900H_Knob",cols:[["Black","A-4559","#151515"],["Black 빨간 표시선","A-6910","#151515",.62,"#d42a2a"],["Black 초록 표시선","A-6911","#151515",.62,"#2fae4f"],["Black 하늘 표시선","A-6913","#151515",.62,"#5ec3ee"],["Black 진분홍 표시선","A-6914","#151515",.62,"#d43c8a"],["White","A-4564","#f1f1ee"],["Cream","A-4560","#efe5c8"],["Red","A-4557","#c4261f"],["Yellow","A-4562","#ecc420"],["Green","A-4561","#2b8a43"],["Blue","A-4558","#2457b8"],["Light Blue","A-6548","#8fc3ea",.30],["Violet","A-4565","#6c3f9e"],["Pink","A-6547","#ef8fb6",.30],["Clear","A-5288","#dfe7ea"]]},
+ {id:"kn1360",cap:"#c8cbcf",capR:6.0,name:"KN1360 플루트 (ABS)",d:16,h:11.9,price:.49,shape:"kn1360",metal:0,note:"Pink A-6762 품절",cols:[["Black","A-2835","#161616"],["Red","A-2830","#c4261f"],["Orange","A-6649","#ef7a1a"],["Clear","A-7799","#dfe7ea"]]},
+ {id:"knurl",line:"#f4f4f4",name:"널링 알루미늄 13×16",d:12.7,h:15.8,price:1.39,shape:"knurl",metal:1,note:"도면 A-1316: M4 세트 스크루",cols:[["Black","A-5755","#1d1e20"],["Red","A-5766","#b8302b"],["Light Red","A-7143","#e0605a",.99],["Blue","A-5764","#2f5fae"],["Light Blue","A-7144","#6fa8dc",.99],["Gold","A-5999","#c9a443"],["Yellow","A-5765","#d9b62c"],["Purple","A-6000","#6a3f9a"]]},
+ {id:"kn1250",name:"KN1250 플루트 (ABS)",d:15,h:10.5,price:.49,shape:"kn1250",metal:0,note:"도면 A-2808",cols:[["Black","A-2809","#161616"],["Red","A-2814","#c4261f"],["Blue","A-2808","#2457b8"],["Cream","A-2810","#efe5c8"],["Clear","A-2811","#dfe7ea"]]},
+ {id:"plas1513",name:"플라스틱 15×13 (흰 표시선)",d:13,h:14.5,price:.50,shape:"plas1513",metal:0,note:"도면 A-6081, 세트 스크루 1개",line:"#f4f4f4",cols:[["Black","A-6810","#161616"],["Dark Blue","A-6811","#1f2f6b"],["Gray","A-6081","#7d8084"],["Oxblood","A-6082","#5a1a1a"]]},
+ {id:"ctrl1311",name:"컨트롤 13×11 (금색 윗면)",d:13.4,h:11,price:.48,shape:"ctrl1311",metal:0,note:"도면 A-6650 (사진에 세트 스크루)",cap:"#c9a443",cols:[["Black","A-6650","#161616"],["White","A-6651","#f1f1ee"],["Red","A-6655","#c4261f"],["Yellow","A-6653","#ecc420"],["Green","A-6654","#2b8a43"],["Blue","A-6652","#2457b8"]]},
+ {id:"ripple",line:"#f4f4f4",name:"Ripple 14×17",d:13.7,h:14.7,price:.69,shape:"ripple",metal:0,note:"도면 A-7580 (높이 14.7, 상품명은 17)",cols:[["Black","A-7579","#161616"],["Cream","A-8006","#efe5c8"],["Red","A-7580","#c4261f"],["Orange","A-7733","#ef7a1a"],["Green","A-7581","#2b8a43"],["Blue","A-7582","#2457b8"],["Gray","A-7734","#7d8084"]]},
+ {id:"api",name:"API 12.5×9.5 (알루미늄, 색 윗면)",d:12.65,h:9.5,price:1.79,metal:1,capR:4.1,capFlat:1,note:"도면 55.pdf: M3 세트 스크루",cols:[["Black · Red 윗면","A-8340","#1d1e20",0,"","#d8402e"],["Black · White 윗면","A-8342","#1d1e20",0,"","#f1f1ee"],["Black · Yellow 윗면","A-8341","#1d1e20",0,"","#ecc420"],["Black · Blue 윗면","A-7583","#1d1e20",0,"","#2f6fd0"],["Silver · Green 윗면","A-8338","#c9ccd0",0,"","#1f8a4a"]]},
+ {id:"rogan",name:"Rogan 13×12 (은색 윗면)",d:13,h:12,price:1.09,metal:0,cap:"#c8cbcf",capR:5.25,capH:1.2,line:"#111111",ll:4.2,lz:-3.1,note:"도면 A-6937",cols:[["Black","A-7039","#161616",1.00],["Blue","A-6937","#2457b8"],["Red","A-7021","#c4261f"],["White","A-6938","#f1f1ee"]]},
+ {id:"top165",name:"스커트 16×15 (색 윗면)",d:16.5,h:15,price:.40,metal:0,capR:4.75,capFlat:1,note:"도면 2016.pdf: 아래 지름 16.5",cols:[["Black · Red 윗면","A-7858","#161616",0,"","#d8402e"],["Black · Blue 윗면","A-7112","#161616",.56,"","#3b8fd9"],["Black · Silver 윗면","A-7859","#161616",0,"","#c8cbcf"]]},
+ {id:"knurl15",line:"#f4f4f4",name:"널링 알루미늄 15×12.5 (낮은 원통)",d:15.2,h:12.5,price:1.19,metal:1,ll:6.6,lz:-3.9,note:"도면 A_alu.pdf: M4 세트 스크루",cols:[["Silver","A-5634","#d4d7da",0,"#222222"],["Gold","A-5633","#c9a443"],["Blue","A-6199","#2f5fae",1.59],["Green","A-6200","#3aa35a",1.99],["Purple","A-8630","#6a3f9a"],["Light Purple","A-8633","#a98fd0"]]},
+ {id:"urei",name:"UREI 12.5×16 (은색 꼭지)",d:12.4,h:16,price:1.40,metal:0,cap:"#c8cbcf",capR:4.6,capH:2.2,note:"도면 A-8031: M3 세트 스크루. 꼭지의 동그라미 표시는 안 그림",cols:[["Black","A-8031","#161616"]]},
+ {id:"manley",line:"#f4f4f4",name:"Manley 13×23 (알루미늄, 긴 쐐기)",d:12.6,h:23,price:1.95,metal:1,ll:11.5,lz:0,note:"도면 blackknob.pdf: 높이 23",cols:[["Black","A-7544","#1d1e20"]]},
+ {id:"ctrl16",name:"컨트롤 16×16 (표시 날개)",d:15,h:16,price:.41,metal:0,cap:"#c8cbcf",capR:4.75,capH:2,note:"도면 A-5561: 날개 포함 폭 15",cols:[["Black","A-5561","#161616"]]},
+ {id:"kn8f",name:"KN8F 16×15 (세로 홈, 아래 턱)",d:15.5,h:15,price:.49,metal:0,ll:5.2,lz:-2.9,note:"도면 A-2800-1: M3 세트 스크루, 윗면 표시 홈",cols:[["Black","A-2800","#161616",0,"#f4f4f4"],["White","A-2801","#f1f1ee",0,"#9a9a96"],["Grey","A-2802","#8a8c8c",0,"#f4f4f4"],["Cream","A-2803","#cfc8b0",0,"#8a8470"],["Green","A-2804","#2fb64a",0,"#1c7a30"],["Blue","A-2805","#232a6b",0,"#141944"],["Red","A-2806","#d9261f",0,"#96150f"],["Yellow","A-2807","#e9c51f",0,"#a88c0e"]]},
+ {id:"al3030",name:"널링 알루미늄 12.3×16 (윗면 턱)",d:12.3,h:16,price:1.75,metal:1,ll:3.4,lz:-3.6,note:"도면 A-6493: M3 세트 스크루",cols:[["Black","A-8470","#1d1e20",0,"#f4f4f4"],["Silver","A-6494","#d4d7da",0,"#222222"],["Gold (재고 5)","A-6493","#c9a443",0,"#222222"]]},
+ // --- 톱니 축 6mm 18T (눌러 끼움). 품번·값·치수는 Tayda 상품 페이지 검색 발췌(2026-12-13). 상품 사진은 못 받음(이 환경에서 Tayda 403)
+ {id:"t18_al1317",shaft:"t18",nogeo:1,photo:"A-5963",line:"#d4d7da",name:"널링 알루미늄 13×17 (은색 고리)",d:13,h:16.3,price:.61,shape:"knurl",metal:1,note:"상품 페이지: 지름 13, 높이 16.30",cols:[["Black","A-5963","#1d1e20"]]},
+ {id:"t18_al1517",shaft:"t18",nogeo:1,photo:"A-6759",line:"#222222",name:"널링 알루미늄 15×17",d:14.2,h:17,price:.36,shape:"knurl",metal:1,note:"상품 페이지: 지름 14.20, 높이 17",cols:[["Silver","A-6759","#d4d7da"]]},
+ {id:"t18_al1315",shaft:"t18",nogeo:1,photo:"A-7108",line:"#f4f4f4",name:"널링 알루미늄 13×15",d:15,h:13,price:.70,shape:"knurl",metal:1,note:"상품 페이지: 바깥 지름 15, 몸체 높이 13",cols:[["Black","A-7108","#1d1e20"],["Gold (품절)","A-6758","#c9a443",.36]]},
+ {id:"t18_808",shaft:"t18",nogeo:1,photo:"A-8102",line:"#f4f4f4",name:"TR-808 중간 (원판 턱 + 세로 홈)",d:21.2,h:14.2,price:.45,shape:"skirt",bodyR:7,metal:0,note:"상품 페이지: 지름 21.2, 높이 14.2. 몸통 지름 14는 사진을 보고 잡은 추정",cols:[["Orange","A-8102","#ef7a1a"]]},
+ // --- Davies 1510 클론: 둥근 몸통 위에 가로 막대(포인터). 치수 [인용: Tayda 상품 페이지 "Diameter (bottom): 19mm / (top): 18.5mm / Height: 14.5mm"]. 메시는 mech/knobs.py 가 도면(mech/vendor/knobs/1510_Series.pdf) 치수로 만든 1510pl.step 에서. 코러스 v1 의 1510al.step 은 알루미늄 1510 이라 모양이 다름
+ {id:"d1510",geo:"1510pl",photo:"A-645",ll:7.9,lz:-5.3,lv:9.42,name:"Davies 1510 클론",d:19,h:14.5,price:.42,shape:"d1510",metal:0,note:"상품 페이지: 아래 지름 19, 위 18.5, 높이 14.5",cols:[["Cream","A-645","#efe5c8",0,"#111111"],["White","A-647","#f1f1ee",0,"#111111"],["Black","A-398","#161616",0,"#f4f4f4"],["Red","A-389","#c4261f",0,"#f4f4f4"],["Pink","A-6539","#f0a6c0",.30,"#111111"]]},
+ // --- D자 축 6×4.5mm (눌러 끼움)
+ {id:"d_white16",shaft:"d",nogeo:1,photo:"A-8485",line:"#111111",name:"플라스틱 16×14 (검은 표시선)",d:15.5,h:14,price:.35,shape:"facet",metal:0,note:"상품 페이지: 아래 지름 15.5, 높이 14. 모양은 근사",cols:[["Pure White","A-8485","#f4f4f1"]]},
+];
+// 노브를 모양별로 묶는다 (접으면 대표 사진 + 이름 + 개수만 보임)
+const KGROUPS=[
+ ["d1510","1510 모양 (둥근 몸통 + 가로 막대)",["d1510"]],
+ ["davies","1900H 모양 (세로 홈, 위가 좁아짐)",["1900al","1900pl"]],
+ ["knurl","널링 알루미늄 원통",["knurl","knurl15","al3030","t18_al1317","t18_al1517","t18_al1315"]],
+ ["flute","낮은 플루트 (손잡이 홈)",["kn1360","kn1250","kn8f","ripple"]],
+ ["cap","윗면에 색·금속 원판",["ctrl1311","api","rogan","top165","urei","ctrl16"]],
+ ["pointer","표시선·포인터",["plas1513","d_white16","manley","t18_808"]],
+];
+const BEZT={hole:"구멍",row:"LED 베젤"};
+let knobSel={k:KNOBS[0],c:KNOBS[0].cols[0]};
+// 윗면 부품 자리(그림판 mm, 가운데 0, x 오른쪽, y 위=잭 쪽). 화면에서 끌어 옮길 수 있다. PP0 = 지금 설계 자리
+const PP0={k0:[-16.5,41.15],k1:[16.5,41.15],led:[0,50],sw:[0,-42]},PP=JSON.parse(JSON.stringify(PP0));let selPart=null,swGroup=null;
+const knobGroups=[];
+function flutedShape(R,n,depth){const sh=new THREE.Shape(),N=n*8;for(let i=0;i<=N;i++){const t=i/N*Math.PI*2,r=R-depth*Math.pow(Math.abs(Math.sin(t*n/2)),.6);const x=Math.cos(t)*r,y=Math.sin(t)*r;i?sh.lineTo(x,y):sh.moveTo(x,y)}return sh}
+// 노브 모양: mech/knobs.py 가 Tayda 도면·치수 사진대로 만든 STEP의 메시 (knob_<id>.json). 못 불러오면 아래 단순 모양
+const KGEO={};
+async function loadKnobGeo(id){if(KGEO[id])return KGEO[id];try{const r=await fetch(`knob_${id}.json`);if(!r.ok)throw 0;const d=await r.json();
+ let g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(d.p,3));g.setIndex(d.i);g=g.toNonIndexed();g.computeVertexNormals();return KGEO[id]=g}catch(e){return KGEO[id]=null}}
+function knobMesh(K,hex){const GID=K.geo||K.id;
+ if(KGEO[GID]){const clear=/Clear/.test(knobSel.c[0]);const mat=new THREE.MeshStandardMaterial({color:hex,roughness:K.metal?.32:.45,metalness:K.metal?.55:0,transparent:clear,opacity:clear?.55:1});mat.color.convertSRGBToLinear();
+  const g=new THREE.Group();g.add(new THREE.Mesh(KGEO[GID],mat));
+  const lc=knobSel.c[4]||K.line;if(lc){const lm=new THREE.MeshStandardMaterial({color:lc,roughness:.4});lm.color.convertSRGBToLinear();const l=new THREE.Mesh(new THREE.BoxGeometry(.8,.25,K.ll||K.d*.36),lm);l.position.set(0,K.h-.05,K.lz===undefined?-K.d*.26:K.lz);g.add(l);if(K.lv){const v=new THREE.Mesh(new THREE.BoxGeometry(.8,K.h-.5,.3),lm);v.position.set(0,(K.h-.5)/2+.1,-K.lv);v.rotation.x=-.021;g.add(v)}}   // lv: 끝면을 따라 내려가는 표시선 (끝면 반지름)
+  const cp=knobSel.c[5]||K.cap;if(cp){const ch=K.capH||.5,cm=new THREE.MeshStandardMaterial({color:cp,metalness:K.capFlat?0:.6,roughness:K.capFlat?.5:.3});cm.color.convertSRGBToLinear();const c=cyl(K.capR||4.85,ch,cm,48);c.position.y=K.h-ch/2;g.add(c)}   // 윗면 원판: 색마다 다르면 c[5]
+  return g}
+ const g=new THREE.Group(),mat=new THREE.MeshStandardMaterial({color:hex,roughness:K.metal?.32:.45,metalness:K.metal?.55:0,transparent:/Clear/.test(knobSel.c[0]),opacity:/Clear/.test(knobSel.c[0])?.55:1});mat.color.convertSRGBToLinear();
+ const lineMat=lum(hex)>.5?black:white,R=K.d/2;
+ const ext=(sh,h,y)=>{const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false,curveSegments:2}),mat);m.rotation.x=-Math.PI/2;m.position.y=y;return m};
+ if(K.shape==="d1510"){const bh=K.h*.52,b=cyl(R,bh,mat,64,R-.25);b.position.y=bh/2;g.add(b);                      // 낮은 둥근 몸통
+  const bar=new THREE.Mesh(new THREE.BoxGeometry(6.4,K.h-bh,R*2-1.2),mat);bar.position.y=bh+(K.h-bh)/2;g.add(bar);                               // 가로 막대
+  const e1=cyl(3.2,K.h-bh,mat,24);e1.position.set(0,bh+(K.h-bh)/2,R-.6-3.2+2.6);e1.scale.z=.8;const e2=e1.clone();e2.position.z=-e1.position.z;g.add(e1);g.add(e2);  // 막대 양끝 둥글림
+  const lc=knobSel.c[4]||"#111111",lm=new THREE.MeshStandardMaterial({color:lc,roughness:.4});lm.color.convertSRGBToLinear();
+  const l=new THREE.Mesh(new THREE.BoxGeometry(1.1,.25,R*.8),lm);l.position.set(0,K.h+.02,-R*.55);g.add(l);return g}                          // 표시선
+ if(K.shape==="facet"){const sh=4.2,r1=R*.74,r2=R*.69;                                                              // 아래는 퍼지는 치마, 위는 각진(10면) 몸통 — 상품 사진 A-8485
+  g.add(new THREE.Mesh(new THREE.LatheGeometry([[0,0],[R,0],[R,1.1],[r1,sh],[0,sh]].map(([x,y])=>new THREE.Vector2(x,y)),64),mat));
+  const fm=mat.clone();fm.flatShading=true;const up=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,K.h-sh,10),fm);up.position.y=sh+(K.h-sh)/2;g.add(up);
+  const lc=knobSel.c[4]||K.line||"#111111",lm=new THREE.MeshStandardMaterial({color:lc,roughness:.5});lm.color.convertSRGBToLinear();
+  const l=new THREE.Mesh(new THREE.BoxGeometry(1.3,.3,3.2),lm);l.position.set(0,K.h+.02,-r2+2.1);g.add(l);return g}
+ if(K.shape==="flute"){g.add(ext(flutedShape(R,24,.45),K.h-.8,0));const t=cyl(R-.5,.8,mat,48,R-1);t.position.y=K.h-.4;g.add(t)}
+ if(K.shape==="knurl"){g.add(ext(flutedShape(R,60,.25),K.h-.6,0));const t=cyl(R-.2,.6,mat,48,R-.6);t.position.y=K.h-.3;g.add(t);}
+ if(K.shape==="kn1360"){const b=ext(flutedShape(R,18,.6),K.h*.75,0);g.add(b);const t=cyl(6.5,K.h*.25,mat,48,R-.6);t.position.y=K.h*.875;g.add(t)}
+ if(K.shape==="skirt"){const rb=K.bodyR||7,fh=2;   // 납작한 원판 턱 + 세로 홈 원통 (상품 사진 A-8102). 몸통 지름·턱 두께는 [추정]
+  g.add(new THREE.Mesh(new THREE.LatheGeometry([[0,0],[R,0],[R-.5,fh-.5],[R-1.6,fh],[0,fh]].map(([x,y])=>new THREE.Vector2(x,y)),64),mat));
+  const b=ext(flutedShape(rb,28,.4),K.h-fh-.7,fh);g.add(b);const t=cyl(rb-.3,.7,mat,48,rb-.9);t.position.y=K.h-.35;g.add(t);
+  const lm2=new THREE.MeshStandardMaterial({color:K.line||"#f4f4f4",roughness:.5});lm2.color.convertSRGBToLinear();
+  const v=new THREE.Mesh(new THREE.BoxGeometry(1.3,K.h-fh,.9),lm2);v.position.set(0,fh+(K.h-fh)/2,-rb+.1);g.add(v);
+  const tl=new THREE.Mesh(new THREE.BoxGeometry(1.3,.3,3),lm2);tl.position.set(0,K.h+.05,-rb+1.6);g.add(tl);return g}
+ const l=new THREE.Mesh(new THREE.BoxGeometry(.8,.3,R*.75),lineMat);l.position.set(0,K.h+.1,-R*.42);g.add(l);
+ return g;
+}
+async function buildKnobs(){
+ if(!knobSel.k.nogeo)await loadKnobGeo(knobSel.k.geo||knobSel.k.id);
+ knobGroups.forEach(g=>box.remove(g));knobGroups.length=0;
+ [["k0",-.6],["k1",.9]].forEach(([pid,rot])=>{const [x,y]=PP[pid];const g=new THREE.Group();g.userData.part=pid;const k=knobMesh(knobSel.k,knobSel.c[2]);k.rotation.y=rot;g.add(k);
+  const nut=cyl(5.2,1.8,chrome,6);nut.position.y=-.4;g.add(nut);onFace(g,x,y,1.4);knobGroups.push(g)});
+ const K=knobSel.k;$("#knobmeta").textContent=`${K.name} ${knobSel.c[0]} · ${knobSel.c[1]} · $${(knobSel.c[3]||K.price).toFixed(2)} · 지름 ${K.d} × 높이 ${K.h}mm`+(K.note?` · ${K.note}`:"");
+ $("#curknob").textContent=`${K.name} ${knobSel.c[0]} · $${(knobSel.c[3]||K.price).toFixed(2)}`;{const lc=knobSel.c[4]||K.line,cp=knobSel.c[5]||K.cap;$("#swknob").style.background=[lc&&`linear-gradient(90deg,transparent 40%,${lc} 40% 60%,transparent 60%)`,cp&&`radial-gradient(circle,${cp} 0 ${K.capR?46:38}%,transparent ${K.capR?48:40}%)`,knobSel.c[2]].filter(Boolean).join(",")}const w=$("#knobwarn");w.hidden=!K.warn;w.textContent=K.warn||"";
+ document.querySelectorAll(".kchip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.sku===knobSel.c[1]));if(typeof ringAt==="function"&&selPart&&PP[selPart])ringAt(selPart);
+ try{localStorage.setItem("p125knob",knobSel.c[1])}catch(e){}
+ {const kg=KGROUPS.find(g=>g[2].includes(K.id)),el=kg&&document.querySelector(`.kgrp[data-g="${kg[0]}"]`);if(el&&!window.__kgInit){el.open=true;window.__kgInit=1}}   // 처음 한 번: 고른 노브가 든 묶음을 펼친다
+}
+// 풋스위치: 실제 스위치 모델에서 케이스 밖으로 보이는 부분 (sw_foot.json ← beppu-chorus/v2/art/preview/make_switch_mesh.py 결과를 복사)
+for(const [id,x,y] of [["foot",0,-42]]){fetch(`sw_${id}.json`).then(r=>r.json()).then(d=>{
+ let geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(d.p,3));geo.setIndex(d.i);geo=geo.toNonIndexed();geo.computeVertexNormals();
+ const m2=chrome.clone();m2.side=THREE.DoubleSide;const g=new THREE.Group(),me=new THREE.Mesh(geo,m2);me.userData.sh=1;me.castShadow=true;g.add(me);g.userData.part="sw";swGroup=g;onFace(g,PP.sw[0],PP.sw[1],0)}).catch(()=>{})}
+const leds=[];
+// LED 색: 5mm LED에서 흔한 색. [이름, 켜진 색, 빛 색]
+const LEDC=[["빨강","#ff3322","#ff2a10"],["주황","#ff8a1e","#ff7a00"],["노랑","#ffd21e","#ffc400"],["초록","#35e052","#18d83a"],["파랑","#3a78ff","#1f5cff"],["흰색","#f4f6ff","#dfe6ff"]];
+const ledMat=[ledOn],ledSel=[LEDC[0]];
+function setLed(i,c){ledSel[i]=c;ledMat[i].color.set(c[1]);ledMat[i].emissive.set(c[2]);
+ $("#swled").style.background=ledSel[0][1];$("#curled").textContent=ledSel[0][0];
+ document.querySelectorAll(`.ledchips[data-i="${i}"] .lchip`).forEach(b=>b.setAttribute("aria-pressed",b.dataset.n===c[0]));try{localStorage.setItem("p125led"+i,c[0])}catch(e){}}
+// LED 베젤: Tayda 실제 제품 [인용: 상품 페이지의 Mounting Hole]. 테 지름·높이는 [추정](도면을 못 봄). 케이스 모델의 구멍은 8mm 하나라, 더 작은 구멍은 케이스 색 마개로 메워 보여 준다
+const gold = new THREE.MeshStandardMaterial({color:0xc9a443,metalness:.75,roughness:.28});
+const BEZ=[
+ // 도면 있음: 테 지름·높이는 Tayda 도면 [인용] (mech/vendor/bezel/A-6043.pdf, A-6044.pdf → mech/bezels.py 가 같은 치수로 STEP 을 만든다)
+ {id:"mlh5",name:"크롬 금속 홀더 5mm (도면 치수)",sku:"A-6043",price:.45,hole:8,r:4.9,h:2.8,lr:2.5,mat:"chrome",sw:"#d8d8d8"},
+ {id:"mlh3",name:"크롬 금속 홀더 3mm (도면 치수)",sku:"A-6044",price:.39,hole:6,r:3.75,h:3,lr:1.5,mat:"chrome",sw:"#d8d8d8",fill:1},
+ // 도면 없음: 구멍 지름만 상품 페이지 [인용], 테 지름·높이는 상품 사진을 보고 잡은 [추정]
+ {id:"m5",name:"크롬 금속 베젤 5mm",sku:"A-660",price:.17,hole:7.7,r:4.7,h:2.6,lr:2.5,mat:"chrome",sw:"#d8d8d8"},
+ {id:"g5",name:"금색 금속 베젤 5mm",sku:"A-8170",price:.59,hole:7.7,r:4.7,h:2.6,lr:2.5,mat:"gold",sw:"#c9a443"},
+ {id:"p5",name:"플라스틱 베젤 5mm (크롬색 도금)",sku:"A-773",price:.04,hole:7.7,r:4.7,h:2.6,lr:2.5,mat:"chrome",sw:"#d8d8d8"},
+ {id:"m3",name:"크롬 금속 베젤 3mm (작은 LED)",sku:"A-661",price:.08,hole:5.7,r:3.6,h:2.4,lr:1.5,mat:"chrome",sw:"#d8d8d8",fill:1},
+ {id:"n5",name:"베젤 없음 (5mm LED만)",sku:"",price:0,hole:5,r:0,h:0,lr:2.5,sw:"transparent",fill:1},
+];
+let bezSel=BEZ[0],ledGroup=null;
+function buildLed(){if(ledGroup)box.remove(ledGroup);const g=new THREE.Group(),B=bezSel;
+ if(B.fill){const f=cyl(4.15,.3,caseMat,40);f.position.y=-.13;g.add(f)}
+ if(B.r){const hc=B.h*.4,ri=B.lr+.15,m=(B.mat==="gold"?gold:chrome).clone();m.side=THREE.DoubleSide;     // 테: 아래는 원통, 위는 원뿔로 좁아지고, 가운데는 LED가 들어앉는 구멍
+  const prof=[[ri,0],[B.r,0],[B.r,hc],[B.r*.72,B.h],[ri+.25,B.h],[ri,B.h-.5],[ri,0]].map(([x,y])=>new THREE.Vector2(x,y));
+  g.add(new THREE.Mesh(new THREE.LatheGeometry(prof,48),m));
+  const d=new THREE.Mesh(new THREE.SphereGeometry(B.lr,24,12,0,Math.PI*2,0,Math.PI/2),ledMat[0]);d.position.y=B.h-B.lr*.95;g.add(d);
+  const st=cyl(B.lr,B.h,ledMat[0],24);st.position.y=(B.h-B.lr*.95)/2-.2;st.scale.y=Math.max(.05,(B.h-B.lr*.95)/B.h);g.add(st)}
+ else{const d=new THREE.Mesh(new THREE.SphereGeometry(B.lr,24,12,0,Math.PI*2,0,Math.PI/2),ledMat[0]);d.position.y=1.2;g.add(d);const st=cyl(B.lr,1.6,ledMat[0],24);st.position.y=.4;g.add(st)}
+ g.userData.part="led";onFace(g,PP.led[0],PP.led[1],0);ledGroup=g}
+function setBez(B){bezSel=B;buildLed();$("#curbez").textContent=B.name;
+ document.querySelectorAll(".bchip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===B.id));try{localStorage.setItem("p125bez",B.id)}catch(e){}}
+buildLed();
+// 잭 너트 (끝면 바깥), DC 구멍 안의 검은 잭 앞면
+function onEnd(obj,z,depth){obj.position.set(outer([59.9,61.05],depth)-.1,-H+depth,z);obj.rotation.z=-Math.PI/2;box.add(obj)}
+for(const z of [15,-15]){const g=new THREE.Group();const n=cyl(7,2,chrome,6);n.position.y=1;g.add(n);const sl=cyl(4.5,1.5,chrome);sl.position.y=2.6;g.add(sl);const hole=cyl(3.3,1,black);hole.position.y=3;g.add(hole);onEnd(g,z,24.25)}
+{const g=new THREE.Group();const f=new THREE.Mesh(new THREE.BoxGeometry(12,.6,10),black);f.position.y=-.8;g.add(f);onEnd(g,0,23.25)}
+
+// 그림 텍스처
+const PXMM = 10;
+const art = {};      // side -> HTMLImageElement (올린 그림)
+const guides = {};
+for(const k in SIDES){const im=new Image();im.src=`guide_${k}.png`;im.onload=()=>{guides[k]=im;redraw()};}
+// 그림판을 케이스 곡면에 붙인다 (프린터는 위에서 수직으로 찍으므로, 평평한 그림을 면의 법선 방향으로 곡면에 투영)
+// 곡면 [추정]: 바깥 윗면 64.7 x 119.8 (Tayda 도면 안쪽 + 벽 2.2 x 2), 평면 모서리 반경 4.5, 가장자리 둥글기 1.2, 옆면 기울기는 PLACE.r
+const RE=1.2, RC=4.5, roll=t=>t>=RE?0:t<=0?-RE:-(RE-Math.sqrt(RE*RE-(RE-t)**2));
+function sdRound(x,y,hx,hy,r){const qx=Math.abs(x)-hx+r,qy=Math.abs(y)-hy+r;return Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0)-r}
+function surfOff(k,a,b){ // 그림판 좌표(mm, 중심 0) → 면 법선 방향 들어감(음수). 케이스 밖이면 -10 (안 보이게)
+ if(k==="A"){const d=-sdRound(a,b,32.35,59.9,RC);return d<0?-10:roll(d)}
+ const dz=H/2-b, end=(k==="B"||k==="D")?outer([32.35,33.5],dz):outer([59.9,61.05],dz), sx=Math.abs(a)-(end-RC);
+ let o=roll(dz);if(sx>0){if(sx>=RC)return -10;o+=-(RC-Math.sqrt(RC*RC-sx*sx))}return o}
+const planes = {};
+for(const k in SIDES){
+ const s=SIDES[k],p=PLACE[k],c=document.createElement("canvas");c.width=s.w*PXMM;c.height=s.h*PXMM;
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;
+ const nx=Math.ceil(s.w*2),ny=Math.ceil(s.h*2),pos=[],uv=[],idx=[];   // 0.5mm 격자
+ const nrm=p.n||V3(0,-1,0);
+ for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const fa=i/nx-.5,fb=j/ny-.5,am=fa*s.w,bm=fb*s.h;
+  const q=p.o.clone().addScaledVector(p.u,am).addScaledVector(p.v,bm);
+  if(p.n)q.addScaledVector(p.n,outer(p.r,H/2-bm)+.1);
+  q.addScaledVector(nrm,surfOff(k,am,bm));pos.push(q.x,q.y,q.z);uv.push(i/nx,j/ny)}
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const v=j*(nx+1)+i;idx.push(v,v+1,v+nx+2,v,v+nx+2,v+nx+1)}
+ const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));geo.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();
+ const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:.35,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4}));
+ box.add(m);planes[k]={c,t,m};
+}
+function sampleArt(k,x,s,ink){
+ x.fillStyle=ink;x.textAlign="center";x.textBaseline="middle";
+ const T=(str,px,py,size,w=600)=>{x.font=`${w} ${size*PXMM}px "IBM Plex Sans KR",sans-serif`;x.fillText(str,(s.w/2+px)*PXMM,(s.h/2-py)*PXMM)};
+ if(k==="A"){[["SENS",-16.5,41.15],["PEAK",16.5,41.15]].forEach(([n,a,b])=>T(n,a,b-9.6,2.6));
+  T("BEPPU WAH",0,-2,7.2,700);T("auto wah · envelope filter",0,-9.5,2.6,400);
+  x.lineWidth=.35*PXMM;x.strokeStyle=ink;x.beginPath();x.moveTo((s.w/2-22)*PXMM,(s.h/2+14)*PXMM);x.lineTo((s.w/2+22)*PXMM,(s.h/2+14)*PXMM);x.stroke();}
+ if(k==="B"){T("IN",-15,-1.5,2.4);T("9V",0,-1.5,2.4);T("OUT",15,-1.5,2.4);}   // 템플릿 B: 정면에서 IN 왼쪽
+ if(k==="C"||k==="E"){T("BEPPU WAH",0,0,5,700);}
+}
+let cur = ALL.find(c=>c[0]==="Matte White Sand");
+function redraw(){
+ const inkDark = lum(cur[3])>.45;
+ const white=$("#white").checked, showS=$("#sample").checked, showG=$("#guide").checked;
+ for(const k in SIDES){
+  const s=SIDES[k],{c,t}=planes[k],x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);
+  if(art[k]) x.drawImage(art[k],0,0,c.width,c.height);
+  else if(showS) sampleArt(k,x,s,inkDark?"#16181b":"#f5f5f2");
+  if(!white){ // 밑칠 없음: 잉크 × 케이스 색
+   x.globalCompositeOperation="source-atop";x.globalAlpha=1;
+   const tmp=document.createElement("canvas");tmp.width=c.width;tmp.height=c.height;const y=tmp.getContext("2d");
+   y.drawImage(c,0,0);y.globalCompositeOperation="multiply";y.fillStyle=cur[3];y.fillRect(0,0,c.width,c.height);
+   x.drawImage(tmp,0,0);x.globalCompositeOperation="source-over";
+  }
+  if(showG&&guides[k]){x.globalAlpha=.85;x.drawImage(guides[k],0,0,c.width,c.height);x.globalAlpha=1}
+  x.globalCompositeOperation="destination-out";
+  for(const [hx,hy,d] of s.holes){x.beginPath();if(d.length)x.rect((s.w/2+hx-d[0]/2)*PXMM,(s.h/2-hy-d[1]/2)*PXMM,d[0]*PXMM,d[1]*PXMM);else x.arc((s.w/2+hx)*PXMM,(s.h/2-hy)*PXMM,d/2*PXMM,0,7);x.fill()}
+  x.globalCompositeOperation="source-over";t.needsUpdate=true;
+ }
+}
+function lum(h){const n=parseInt(h.slice(1),16),f=v=>{v/=255;return v<.04?v/12.9:((v+.055)/1.055)**2.4};return .2126*f(n>>16)+.7152*f(n>>8&255)+.0722*f(n&255)}
+function pick(c){
+ cur=c;const [nm,sku,pr,hex,fin]=c,[ro,me]=FIN[fin];
+ caseMat.color.set(hex);caseMat.color.convertSRGBToLinear();caseMat.roughness=ro;caseMat.metalness=me;
+ caseMat.bumpMap=BUMP[fin]||null;caseMat.bumpScale=fin==="sand"?.2:.12;
+ caseMat.emissive.set(fin==="glow"?hex:"#000");caseMat.emissiveIntensity=fin==="glow"?.25:0;caseMat.needsUpdate=true;
+ $("#nowsw").style.background=hex;$("#nowname").textContent=nm;$("#curcase").textContent=`${nm} · $${pr.toFixed(2)}`;$("#swcase").style.background=hex;$("#capname").textContent=nm;
+ $("#nowmeta").textContent=`${sku} · $${pr.toFixed(2)} · ${FIN_KO[fin]}${c[5]?" · 빨리 나옴":""}`;
+ document.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.sku===sku));
+ try{localStorage.setItem("p125b",sku)}catch(e){}
+ redraw();
+}
+// 묶음마다 Tayda 상품 사진(실물). G와 같은 순서
+const PH=[[["bare","Bare aluminum"]],[["gloss1","Blue"],["gloss2","Red"],["gloss3","White"]],[["matte1","Matte Light Blue"],["matte2","Matte Black"]],[["sand1","Matte Sky Blue Sand"],["sand2","Matte White Sand"]],[["pastel1","Pastel Pink"],["pastel2","Tiffany Blue"]],[["hammer1","Blue Hammer"],["hammer2","Silver Hammer"]],[["metal1","Champagne"],["metal2","Metallic Candy Blue"],["metal3","Chromium"]],[["spec1","Clear"],["spec2","Glow in the dark"]]];
+$("#chips").innerHTML=G.map(([g,list],i)=>`<section class="fgrp"><h3>${g}</h3><div class="lbl">색 고르기 (누르면 바뀜)</div><div class="chips">${list.map(c=>`<button class="chip${c[5]?" fast":""}" data-sku="${c[1]}" title="${c[0]} · ${c[1]} · $${c[2]}" aria-label="${c[0]}" style="background:${c[3]}${c[4]==="sand"?";background-image:radial-gradient(rgba(0,0,0,.12) 1px,transparent 1.4px);background-size:4px 4px":""}${["metal","candy","chrome","clear","raw"].includes(c[4])?";background-image:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,0) 45%,rgba(0,0,0,.18))":""}"></button>`).join("")}</div><div class="real"><div class="lbl">실물 사진 (참고)</div><div class="pgrid">${PH[i].map(([k,n])=>`<figure><img src="tayda_${k}.jpg" alt="${n} 실물 사진" width="300" height="300" loading="lazy"><figcaption>${n}</figcaption></figure>`).join("")}</div></div></section>`).join("");
+$("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)pick(ALL.find(c=>c[1]===b.dataset.sku))});
+// 전개도 → 면별 그림 (art/make_net.py 와 같은 배치·회전)
+const NET={W:132,H:187,G:2,ROT:{A:0,B:180,C:-90,D:0,E:90}};
+function netBoxes(){const g=NET.G,ax=33+g,ay=33+g;return{A:[ax,ay],B:[ax+2.5,0],D:[ax+2.5,ay+117+g],C:[0,ay+3],E:[ax+62+g,ay+3]}}
+function splitNet(im,flat=true,tpl=false){const k=im.width/NET.W,bx=netBoxes();
+ for(const s in SIDES){const {w,h}=SIDES[s],r=NET.ROT[s],rw=(r%180?h:w),rh=(r%180?w:h),c=document.createElement("canvas");c.width=w*PXMM;c.height=h*PXMM;
+  const x=c.getContext("2d");x.translate(c.width/2,c.height/2);x.rotate(r*Math.PI/180);
+  x.drawImage(im,bx[s][0]*k,bx[s][1]*k,rw*k,rh*k,-rw*PXMM/2,-rh*PXMM/2,rw*PXMM,rh*PXMM);art[s]=cleanSide(s,c,flat,tpl);}}
+// 그림에 섞여 들어온 템플릿 흔적 지우기 (레이어가 합쳐진 PDF·PNG용)
+//  1) 흰색(#FFF 근처) = CMYK 잉크 0 = 인쇄 안 됨 → 투명. [인용 Dazatronyx] "If you have white areas in your artwork (#FFFFFF), those areas will be clear and not print anything"
+//  2) 템플릿 안내선과 같은 자리·같은 색(흰 바탕과 섞인 반투명 가장자리 포함)인 픽셀 → 투명. 주변 2px(0.2mm)까지 비교(확대·축소 오차)
+function cleanSide(k,src,flat=true,tpl=false){
+ const {w,h}=SIDES[k],W=w*PXMM,Hh=h*PXMM,c=document.createElement("canvas");c.width=W;c.height=Hh;const x=c.getContext("2d");x.drawImage(src,0,0,W,Hh);
+ const img=x.getImageData(0,0,W,Hh),d=img.data;let G=null;
+ const ch=parseInt(cur[3].slice(1),16),CR=ch>>16,CG=ch>>8&255,CB=ch&255;   // 케이스 색 바탕 = 잉크 아님 (Tayda [인용] "DON'T MAKE BACKGROUND OF YOUR ARTWORK IN ENCLOSURE COLOR")
+ if(guides[k]&&!tpl){const g=document.createElement("canvas");g.width=W;g.height=Hh;const gx=g.getContext("2d");gx.drawImage(guides[k],0,0,W,Hh);G=gx.getImageData(0,0,W,Hh).data}
+ // 올린 그림에 템플릿이 실제로 들어 있는지 먼저 본다: 안내선 자리의 픽셀이 안내선 색과 거의 같은 비율. 낮으면(속이 찬 시안) 색 비교로 지우지 않는다 — 안내선과 비슷한 색의 그림에 구멍이 나던 문제
+ if(G){let gi=0,same=0;for(let i=0;i<d.length;i+=4){if(G[i+3]<128||(G[i]>235&&G[i+1]>235&&G[i+2]>235))continue;gi++;if(d[i+3]>0&&Math.abs(d[i]-G[i])<24&&Math.abs(d[i+1]-G[i+1])<24&&Math.abs(d[i+2]-G[i+2])<24)same++}if(gi&&same/gi<.15)G=null}
+ const line=(i,j,br,bg,bb)=>{ // 픽셀 i가 바탕(br,bg,bb) 위 안내선 픽셀 j의 색 계열(반투명 가장자리 포함)인가
+  const er=br-G[j],eg=bg-G[j+1],eb=bb-G[j+2],pr=br-d[i],pg=bg-d[i+1],pb=bb-d[i+2],L=er*er+eg*eg+eb*eb;
+  if(L<200)return false;const t=(pr*er+pg*eg+pb*eb)/L;if(t<-.05||t>1.15)return false;
+  const rr=pr-t*er,rg=pg-t*eg,rb=pb-t*eb;return rr*rr+rg*rg+rb*rb<2500};
+ const near=(i,j)=>G[j+3]>10&&((G[j]>235&&G[j+1]>235&&G[j+2]>235&&d[i]>225&&d[i+1]>225&&d[i+2]>225)||line(i,j,255,255,255)||line(i,j,CR,CG,CB));   // 흰 바탕 또는 케이스 색 바탕(색 템플릿) 위에 합쳐진 안내선
+ for(let y=0;y<Hh;y++)for(let xx=0;xx<W;xx++){const i=(y*W+xx)*4;if(d[i+3]===0)continue;
+  if(flat&&d[i]>236&&d[i+1]>236&&d[i+2]>236){d[i+3]=0;continue}if(flat&&Math.abs(d[i]-CR)<14&&Math.abs(d[i+1]-CG)<14&&Math.abs(d[i+2]-CB)<14){d[i+3]=0;continue}
+  if(!G)continue;let hit=false;
+  for(let dy=-2;dy<=2&&!hit;dy++)for(let dx=-2;dx<=2&&!hit;dx++){const yy=y+dy,x2=xx+dx;if(yy<0||x2<0||yy>=Hh||x2>=W)continue;if(near(i,(yy*W+x2)*4))hit=true}
+  if(hit)d[i+3]=0;}
+ x.putImageData(img,0,0);return c;
+}
+// 그림 옮겨 보기: 올린 전개도 그림 전체를 윗면 가운데(전개도 66, 93.5mm) 기준으로 밀고 키운 뒤 다시 면별로 나눈다. 위(+) = 잭 쪽. 빈 자리는 투명(케이스 색)
+let netSrc=null,netFlat=true,netTpl=false,artSel=-1;const AP={x:0,y:0,s:100};
+function applyNet(){if(!netSrc)return;const k=netSrc.width/NET.W,c=document.createElement("canvas");c.width=netSrc.width;c.height=netSrc.height;const x=c.getContext("2d"),cx=66*k,cy=93.5*k,sc=AP.s/100;
+ x.translate(cx+AP.x*k,cy-AP.y*k);x.scale(sc,sc);x.drawImage(netSrc,-cx,-cy);splitNet(c,netFlat,netTpl);redraw()}
+let apT=0;
+// 받은 시안을 사이트에 넣어 둠: 누르면 그림과 그에 맞는 케이스 색이 바로 입혀진다 (PDF를 올리지 않아도 됨). 바탕은 투명 = 케이스 색
+const SIANS=[{f:"sian1",name:"시안 1 (입)",sku:"A-8212"},{f:"sian2",name:"시안 2 (김)",sku:"A-5819"}];
+$("#sians").innerHTML=SIANS.map((v,i)=>`<button type="button" class="file sian" data-i="${i}" aria-pressed="false" style="display:flex;align-items:center;gap:8px;flex:1"><img src="${v.f}_t.png" alt="" width="52" height="74" style="border-radius:6px;border:1px solid var(--line);background:#9cc"><span>${v.name}</span></button>`).join("")+`<button type="button" class="file sian" data-i="-1" aria-pressed="false">${"그림 없이"}</button>`;
+function loadSian(i,after){artSel=i;document.querySelectorAll(".sian").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.i===i));
+ if(i<0){netSrc=null;for(const k in art)delete art[k];$("#pdfmsg").hidden=true;apSelect(false);redraw();if(after)after();return}
+ const v=SIANS[i],im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext("2d").drawImage(im,0,0);
+  const cc=ALL.find(q=>q[1]===v.sku);if(cc)pick(cc);netSrc=c;netFlat=false;netTpl=true;AP.x=0;AP.y=0;AP.s=100;applyNet();
+  apSelect(false);const m=$("#pdfmsg");m.hidden=false;m.textContent=v.name;if(after)after()};im.src=v.f+".png"}
+$("#sians").addEventListener("click",e=>{const b=e.target.closest(".sian");if(b)loadSian(+b.dataset.i)});
+setTimeout(()=>{if(!netSrc)loadSian(0)},1200);
+// 그림 파일 올리기: 템플릿에 맞출 필요 없이 그린 그림을 그대로 받는다. 시안 1·2를 손으로 넣을 때 한 처리를 그대로 자동으로 한다.
+//  ① 가장자리에서 가장 많은 색 = 배경색  ② 배경색과 비슷한 픽셀을 투명하게(경계는 부드럽게)  ③ 배경색에 가장 가까운 Tayda 케이스 색 고르기
+//  ④ 그림 부분만 잘라 윗면 가운데(전개도 66, 93.5mm)에 폭 56 · 높이 70mm 안으로 맞춤. 이미 배경이 투명한 PNG는 ①~③을 건너뛴다.
+const IMGT={read:"그림 읽는 중…",fail:"그림을 읽지 못했어요. PNG나 JPG 파일인지 확인해 주세요.",bg:"배경색",cas:"케이스 색",nobg:"배경이 투명한 그림 (케이스 색은 그대로)",empty:"그림에서 배경이 아닌 부분을 찾지 못했어요."};
+function loadImg(file){const m=$("#pdfmsg");m.hidden=false;m.textContent=IMGT.read;const url=URL.createObjectURL(file),im=new Image();
+ im.onerror=()=>{URL.revokeObjectURL(url);m.textContent=IMGT.fail};
+ im.onload=()=>{URL.revokeObjectURL(url);const sc=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight)),W=Math.max(1,Math.round(im.naturalWidth*sc)),Hh=Math.max(1,Math.round(im.naturalHeight*sc));
+  const c=document.createElement("canvas");c.width=W;c.height=Hh;const x=c.getContext("2d");x.drawImage(im,0,0,W,Hh);const img=x.getImageData(0,0,W,Hh),d=img.data;
+  const cnt=new Map();let nb=0,clear=0;const add=i=>{nb++;if(d[i+3]<128){clear++;return}const k=(d[i]>>3)<<10|(d[i+1]>>3)<<5|(d[i+2]>>3),e=cnt.get(k)||[0,0,0,0];e[0]++;e[1]+=d[i];e[2]+=d[i+1];e[3]+=d[i+2];cnt.set(k,e)};
+  for(let px=0;px<W;px++){add(px*4);add(((Hh-1)*W+px)*4)}for(let py=0;py<Hh;py++){add(py*W*4);add((py*W+W-1)*4)}
+  let bg=null;if(clear<nb*.5){let best=null;for(const e of cnt.values())if(!best||e[0]>best[0])best=e;if(best&&best[0]>(nb-clear)*.3)bg=[best[1]/best[0],best[2]/best[0],best[3]/best[0]]}
+  if(bg){const T1=28,T2=70;for(let i=0;i<d.length;i+=4){const q=Math.hypot(d[i]-bg[0],d[i+1]-bg[1],d[i+2]-bg[2]);if(q<T1)d[i+3]=0;else if(q<T2)d[i+3]=Math.round(d[i+3]*(q-T1)/(T2-T1))}x.putImageData(img,0,0)}
+  let x0=W,y0=Hh,x1=-1,y1=-1;for(let py=0;py<Hh;py++)for(let px=0;px<W;px++)if(d[(py*W+px)*4+3]>16){if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py}
+  if(x1<x0){m.textContent=IMGT.empty;return}
+  const K=1040/NET.W,bw=x1-x0+1,bh=y1-y0+1,f=Math.min(56*K/bw,70*K/bh),n=document.createElement("canvas");n.width=1040;n.height=Math.round(NET.H*K);
+  const nx=n.getContext("2d");nx.imageSmoothingQuality="high";nx.drawImage(c,x0,y0,bw,bh,66*K-bw*f/2,93.5*K-bh*f/2,bw*f,bh*f);
+  let txt=IMGT.nobg;if(bg){const hex="#"+bg.map(v=>Math.round(v).toString(16).padStart(2,"0")).join("");let best=null,bd=1e9;
+   for(const q of ALL){const h=parseInt(q[3].slice(1),16),e=Math.hypot((h>>16)-bg[0],(h>>8&255)-bg[1],(h&255)-bg[2]);if(e<bd){bd=e;best=q}}
+   if(best)pick(best);txt=`${IMGT.bg} ${hex} → ${IMGT.cas} ${best?best[0]:""}`}
+  document.querySelectorAll(".sian").forEach(b=>b.setAttribute("aria-pressed","false"));
+  netSrc=n;netFlat=false;netTpl=true;artSel="up";AP.x=0;AP.y=0;AP.s=100;applyNet();apSelect(false);m.textContent=`${file.name} · ${txt}`};im.src=url}
+$("#imgin").addEventListener("change",e=>{const f=e.target.files[0];if(f)loadImg(f);e.target.value=""});
+// 그림 옮기기 = "눌러서 선택 → 끌기 → 밖을 눌러 해제" (모드 체크박스 대신 눈에 보이는 선택 상태. 근거는 STATE.md)
+//  선택 안 됨: 어디를 끌어도 페달이 돈다. 윗면의 그림을 짧게 누르면 선택.
+//  선택됨: 윗면 둘레에 테두리 + 아래 도구 줄. 윗면을 끌면 그림이 움직이고(두 손가락·휠 = 크기), 윗면 밖을 끌면 페달이 돈다. 밖을 짧게 누르거나 '완료' = 해제.
+const apRay=new THREE.Raycaster(),apPtr=new Map();let apSel=false,apDrag=null,apPinch=null,apLast=0,apTap=null;
+const apClamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function apUV(e){const r=cv.getBoundingClientRect();apRay.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-((e.clientY-r.top)/r.height*2-1)},cam);const h=apRay.intersectObject(planes.A.m)[0];return h&&h.uv?h.uv:null}
+function apPush(){const now=performance.now();clearTimeout(apT);if(now-apLast>90){apLast=now;applyNet()}else apT=setTimeout(()=>{apLast=performance.now();applyNet()},90)}
+// 선택 테두리: 윗면 그림판의 가장자리 꼭짓점을 따라 그린 선
+const apBox=(()=>{const g=planes.A.m.geometry.attributes.position,nx=Math.ceil(SIDES.A.w*2),ny=Math.ceil(SIDES.A.h*2),P=[],at=(i,j)=>{const k=j*(nx+1)+i;P.push(new THREE.Vector3(g.getX(k),g.getY(k),g.getZ(k)))};
+ for(let i=0;i<=nx;i++)at(i,0);for(let j=1;j<=ny;j++)at(nx,j);for(let i=nx-1;i>=0;i--)at(i,ny);for(let j=ny-1;j>0;j--)at(0,j);
+ // 선 대신 폭 1.2mm 띠(WebGL 선은 굵기를 못 바꿔 잘 안 보임)
+ const C=P.reduce((a,q)=>a.add(q),new THREE.Vector3()).multiplyScalar(1/P.length),pos=[],idx=[],n=P.length;
+ P.forEach(q=>{const inn=q.clone().add(C.clone().sub(q).normalize().multiplyScalar(1.2));pos.push(q.x,q.y,q.z,inn.x,inn.y,inn.z)});
+ for(let i=0;i<n;i++){const a=2*i,b=2*((i+1)%n);idx.push(a,b,a+1,b,b+1,a+1)}
+ const bg=new THREE.BufferGeometry();bg.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));bg.setIndex(idx);
+ const l=new THREE.Mesh(bg,new THREE.MeshBasicMaterial({color:0xd2381f,side:THREE.DoubleSide,depthTest:false,transparent:true,opacity:.95}));l.renderOrder=9;l.visible=false;box.add(l);return l})();
+function apSelect(on){apSel=!!on&&!!netSrc;apBox.visible=apSel;$("#arttool").hidden=!apSel&&!(selPart&&PP[selPart]);if(apSel){$("#arttool").classList.remove("part");$("#arttxt").textContent=ARTTXT}$("#arthint").hidden=apSel||!!selPart;$("#arthint2").hidden=!netSrc;if(!apSel){apDrag=null;apPinch=null;apPtr.clear();ctl.enabled=true}}
+// 부품 고르기 창: 3D에서 노브·LED·케이스를 짧게 누르면 옆 목록의 그 칸이 누른 자리 옆에 뜬다. ×·빈 곳 톡·Esc = 닫기.
+const POP={case:"#seccase",knob:"#secknob",led:"#secled"};let popEl=null;
+function pickPart(e){const r=cv.getBoundingClientRect();apRay.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-((e.clientY-r.top)/r.height*2-1)},cam);
+ hit:for(const h of apRay.intersectObjects(box.children,true)){const o=h.object;if(o===apBox)continue;
+  for(let q=o;q;q=q.parent)if(!q.visible)continue hit;
+  for(const k in planes)if(planes[k].m===o){if(k==="A"&&netSrc)return "art";continue hit}
+  if(o.userData.hl)continue;for(let q=o;q&&q!==box;q=q.parent)if(q.userData.part)return q.userData.part;
+  return o.material===caseMat?"case":null}
+ return null}
+function popClose(){if(!popEl)return;popEl.classList.remove("pop");popEl.open=false;popEl.style.left=popEl.style.top=popEl.style.maxHeight="";popEl=null;$("#arthint").hidden=apSel||!!selPart}
+function popOpen(k,x,y){const el=$(POP[k]);if(popEl&&popEl!==el)popClose();popEl=el;el.classList.add("pop");el.open=true;$("#arthint").hidden=true;
+ const g=el.querySelector('.kgrp:has([aria-pressed="true"])');if(g)g.open=true;
+ // 누른 부품(둘레 M px)을 덮지 않는 자리: 옆에 들어가면 옆, 아니면 위·아래 중 넓은 쪽(높이를 거기에 맞춤)
+ const tb=$("#arttool"),tbT=tb.hidden?1e9:tb.getBoundingClientRect().top-8;   // 아래 도구 줄도 덮지 않는다
+ const M=64,vw=innerWidth,vh=Math.min(innerHeight,tbT>y+M+160?tbT:1e9);el.style.maxHeight=Math.min(560,vh-16)+"px";const w=el.offsetWidth,L=x-M-8,R=vw-x-M-8;let left,top;
+ if(Math.max(L,R)>=w){left=(R>=w&&(R>=L||L<w))?x+M:x-M-w;const h=el.offsetHeight;top=apClamp(y-h/3,8,Math.max(8,vh-h-8))}
+ else{const below=vh-y-M-8,above=y-M-8,mh=Math.max(160,Math.max(below,above));el.style.maxHeight=mh+"px";const h=el.offsetHeight;
+  top=below>=above?y+M:Math.max(8,y-M-h);left=apClamp(x-w/2,8,Math.max(8,vw-w-8))}
+ el.style.left=left+"px";el.style.top=top+"px";
+ const t=el.querySelector('[aria-pressed="true"]');if(t){const a=t.getBoundingClientRect(),b=el.getBoundingClientRect();el.scrollTop+=a.top-b.top-el.clientHeight/2+a.height/2}}
+for(const k in POP)$(POP[k]).querySelector("summary").addEventListener("click",e=>{if(!$(POP[k]).classList.contains("pop"))return;e.preventDefault();if(e.target.closest(".popx"))partSelect(null)});
+// 부품 선택 = 그림과 같은 방식: 톡 → 빨간 테두리(+ 고르기 창) → 끌어서 옮김 → 밖을 톡/완료 = 해제. 케이스는 옮기지 않고 색만.
+const ARTTXT=$("#arttxt").textContent,PTXT={k0:"왼쪽 노브 선택됨 · 끌어서 옮기기",k1:"오른쪽 노브 선택됨 · 끌어서 옮기기",led:"LED 선택됨 · 끌어서 옮기기",sw:"풋스위치 선택됨 · 끌어서 옮기기"};
+const PNAME={k0:"왼쪽 노브",k1:"오른쪽 노브",led:"LED",sw:"풋스위치"},PPOS="부품 자리 (윗면 가운데에서 오른쪽, 위 mm)";
+const hlMat=new THREE.MeshBasicMaterial({color:0xd2381f,side:THREE.DoubleSide,depthTest:false,transparent:true,opacity:.95});
+const selRing=new THREE.Mesh(new THREE.RingGeometry(1,2,8),hlMat);selRing.rotation.x=Math.PI/2;selRing.renderOrder=9;selRing.visible=false;selRing.userData.hl=1;box.add(selRing);
+const caseHL=new THREE.Group();caseHL.visible=false;{const a=new THREE.Mesh(apBox.geometry,hlMat),b=new THREE.Mesh(apBox.geometry,hlMat);b.scale.set(122.1/119.8,1,67/64.7);b.position.y=H-1;
+ for(const m of [a,b]){m.renderOrder=9;m.userData.hl=1;caseHL.add(m)}box.add(caseHL)}
+const partR=id=>id==="sw"?8.5:id==="led"?6:knobSel.k.d/2+1.6;
+function ringAt(id){const r=partR(id);selRing.geometry.dispose();selRing.geometry=new THREE.RingGeometry(r,r+1.3,56);selRing.position.set(PP[id][1],-H-.4,-PP[id][0])}
+// 옮긴 부품의 원래 구멍은 케이스 색 마개로 메워 보여 준다(케이스 모델의 구멍은 그대로라서)
+const plugs={};for(const [id,r] of [["k0",4.4],["k1",4.4],["led",4.4],["sw",6.7]]){const g=new THREE.Group(),c=cyl(r,.3,caseMat);g.add(c);g.visible=false;onFace(g,PP0[id][0],PP0[id][1],-.2);plugs[id]=g}
+const partG=id=>id==="k0"?knobGroups[0]:id==="k1"?knobGroups[1]:id==="led"?ledGroup:swGroup;
+let ppT=0,ppLast=0;
+function partMove(id){const [x,y]=PP[id],g=partG(id);if(g){g.position.x=y;g.position.z=-x}if(selPart===id)ringAt(id);
+ const h=SIDES.A.holes[{k0:0,k1:1,led:2,sw:3}[id]];h[0]=x;h[1]=y;plugs[id].visible=Math.hypot(x-PP0[id][0],y-PP0[id][1])>.25;
+ const now=performance.now();clearTimeout(ppT);if(now-ppLast>90){ppLast=now;redraw()}else ppT=setTimeout(()=>{ppLast=performance.now();redraw()},90);
+ if(typeof showSummary==="function")try{showSummary()}catch(_){}
+ if(typeof limShow==="function")limShow()}
+function partSelect(id,x,y){if(id&&apSel)apSelect(false);selPart=id||null;const mv=!!(id&&PP[id]);
+ selRing.visible=mv;if(mv)ringAt(id);caseHL.visible=id==="case";
+ if(!apSel){const t=$("#arttool");t.hidden=!mv;t.classList.toggle("part",mv);$("#arttxt").textContent=mv?PTXT[id]:ARTTXT}
+ const k=id==="case"?"case":id==="led"?"led":(id==="k0"||id==="k1")?"knob":null;if(k)popOpen(k,x,y);else popClose();
+ $("#arthint").hidden=apSel||!!selPart;if(typeof limShow==="function")limShow()}
+// 끄는 자리는 윗면을 넓힌 보이지 않는 평면에서 읽는다(노브 꼭대기를 잡으면 광선이 윗면 그림판 밖에 떨어질 수 있어서)
+const dragPlane=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshBasicMaterial({visible:false,side:THREE.DoubleSide}));dragPlane.rotation.x=Math.PI/2;dragPlane.position.y=-H;dragPlane.userData.hl=1;box.add(dragPlane);
+function faceXY(e){const r=cv.getBoundingClientRect();apRay.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-((e.clientY-r.top)/r.height*2-1)},cam);const h=apRay.intersectObject(dragPlane)[0];if(!h)return null;const q=box.worldToLocal(h.point.clone());return {x:-q.z,y:q.x}}
+// 맞춤 안내선: 끄는 부품이 다른 부품과 같은 세로줄(x)·가로줄(y), 가운데 선, 좌우 대칭 자리에 1.5mm 안으로 오면 거기에 붙고 파란 선이 뜬다
+const gdMat=new THREE.MeshBasicMaterial({color:0x1677ff,side:THREE.DoubleSide,depthTest:false,transparent:true,opacity:.95});
+const gdV=new THREE.Mesh(new THREE.PlaneGeometry(SIDES.A.h,.5),gdMat),gdH=new THREE.Mesh(new THREE.PlaneGeometry(.5,SIDES.A.w),gdMat);
+for(const g of [gdV,gdH]){g.rotation.x=Math.PI/2;g.renderOrder=10;g.visible=false;g.userData.hl=1;box.add(g)}
+function snapXY(id,x,y){const T=1.5,xs=[0],ys=[0];for(const k in PP)if(k!==id){xs.push(PP[k][0],-PP[k][0]);ys.push(PP[k][1])}
+ const near=(v,a)=>a.reduce((b,c)=>Math.abs(c-v)<Math.abs(b-v)?c:b),sx=near(x,xs),sy=near(y,ys),hx=Math.abs(sx-x)<=T,hy=Math.abs(sy-y)<=T;
+ if(hx)x=sx;if(hy)y=sy;gdV.visible=hx;gdH.visible=hy;gdV.position.set(0,-H-.45,-x);gdH.position.set(y,-H-.45,0);return [x,y]}
+// LED 자리 조건 (docs/DESIGN.md·STATE.md 2026-12-14): 메인 보드에 꽂는 LED는 위로 y 28.5까지(입출력 보드·잭 때문). 넘으면 선으로 이어야 한다.
+//  아래로는 보드를 늘리면 되므로 한계 없음. 풋스위치(3PDT 몸체 ±9.8 + 베젤 반지름) 둘레에는 못 들어간다 → 가운데 거리 15mm 밖으로 밀어낸다.
+const LED_BOARD_MAX=28.5,SW_KEEP=15,LEDT={wire:"선으로 이어야 함 (보드에 꽂는 LED는 위로 y 28.5까지)",row:"LED 연결"};
+function keepApart(id,x,y){const o=id==="led"?PP.sw:id==="sw"?PP.led:null;if(!o)return [x,y];const dx=x-o[0],dy=y-o[1],d=Math.hypot(dx,dy);
+ if(d>=SW_KEEP)return [x,y];const ux=d>.01?dx/d:0,uy=d>.01?dy/d:(id==="led"?1:-1);return [Math.round((o[0]+ux*SW_KEEP)*2)/2,Math.round((o[1]+uy*SW_KEEP)*2)/2]}
+const ledWire=()=>PP.led[1]>LED_BOARD_MAX+1e-6;
+const limMat=new THREE.MeshBasicMaterial({color:0xff8a00,side:THREE.DoubleSide,depthTest:false,transparent:true,opacity:.9});
+const limLine=new THREE.Mesh(new THREE.PlaneGeometry(.6,SIDES.A.w),limMat);limLine.rotation.x=Math.PI/2;limLine.renderOrder=10;limLine.visible=false;limLine.userData.hl=1;limLine.position.set(LED_BOARD_MAX,-H-.45,0);box.add(limLine);
+const keepRing=new THREE.Mesh(new THREE.RingGeometry(SW_KEEP-.6,SW_KEEP,64),limMat);keepRing.rotation.x=Math.PI/2;keepRing.renderOrder=10;keepRing.visible=false;keepRing.userData.hl=1;box.add(keepRing);
+function limShow(){const on=selPart==="led";limLine.visible=on;keepRing.visible=on||selPart==="sw";const o=selPart==="sw"?PP.led:PP.sw;keepRing.position.set(o[1],-H-.45,-o[0]);
+ if(selPart==="led"&&!apSel)$("#arttxt").textContent=PTXT.led+(ledWire()?" · "+LEDT.wire:"")}
+let ptDrag=null;
+cv.addEventListener("pointerdown",e=>{if(!selPart||!PP[selPart]||apDown>0||pickPart(e)!==selPart)return;const uv=faceXY(e);if(!uv)return;
+ ptDrag={id:selPart,p:e.pointerId,u:uv.x,v:uv.y,x:PP[selPart][0],y:PP[selPart][1],moved:false};ctl.enabled=false;try{cv.setPointerCapture(e.pointerId)}catch(_){}},true);
+cv.addEventListener("pointermove",e=>{if(!ptDrag||ptDrag.p!==e.pointerId)return;const uv=faceXY(e);if(!uv)return;let r=partR(ptDrag.id)-1,
+ x=apClamp(Math.round((ptDrag.x+uv.x-ptDrag.u)*2)/2,-SIDES.A.w/2+r,SIDES.A.w/2-r),y=apClamp(Math.round((ptDrag.y+uv.y-ptDrag.v)*2)/2,-SIDES.A.h/2+r,SIDES.A.h/2-r);
+ [x,y]=snapXY(ptDrag.id,x,y);[x,y]=keepApart(ptDrag.id,x,y);
+ if(x===PP[ptDrag.id][0]&&y===PP[ptDrag.id][1])return;if(!ptDrag.moved){ptDrag.moved=true;popClose()}PP[ptDrag.id]=[x,y];partMove(ptDrag.id)},true);
+const ptEnd=e=>{if(ptDrag&&ptDrag.p===e.pointerId){ptDrag=null;ctl.enabled=true;gdV.visible=gdH.visible=false}};cv.addEventListener("pointerup",ptEnd,true);cv.addEventListener("pointercancel",ptEnd,true);
+let pickT=0;cv.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse"||e.buttons)return;const n=performance.now();if(n-pickT<70)return;pickT=n;cv.style.cursor=pickPart(e)?"pointer":""});
+let apDown=0;cv.addEventListener("pointerdown",e=>{const uv=netSrc?apUV(e):null;apDown++;apTap=apDown===1?{id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),on:!!uv}:null;
+ if(!netSrc||!apSel||(!uv&&!apPtr.size))return;apPtr.set(e.pointerId,e);ctl.enabled=false;
+ if(apPtr.size===1&&uv){apDrag={u:uv.x,v:uv.y,x:AP.x,y:AP.y};try{cv.setPointerCapture(e.pointerId)}catch(_){}}
+ else if(apPtr.size===2){const [a,b]=[...apPtr.values()];apPinch={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1,s:AP.s};apDrag=null}},true);
+cv.addEventListener("pointermove",e=>{if(!apPtr.has(e.pointerId))return;apPtr.set(e.pointerId,e);
+ if(apPinch&&apPtr.size===2){const [a,b]=[...apPtr.values()];AP.s=apClamp(Math.round(apPinch.s*Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/apPinch.d),40,160);apPush()}
+ else if(apDrag){const uv=apUV(e);if(!uv)return;AP.x=apClamp(Math.round((apDrag.x+(uv.x-apDrag.u)*SIDES.A.w)*2)/2,-25,25);AP.y=apClamp(Math.round((apDrag.y+(uv.y-apDrag.v)*SIDES.A.h)*2)/2,-40,40);apPush()}},true);
+const apEnd=e=>{apDown=Math.max(0,apDown-1);const fine=e.pointerType==="mouse",tap=apTap&&apTap.id===e.pointerId&&e.type==="pointerup"&&Math.hypot(e.clientX-apTap.x,e.clientY-apTap.y)<(fine?7:14)&&performance.now()-apTap.t<(fine?450:700);
+ if(apPtr.has(e.pointerId)){apPtr.delete(e.pointerId);if(!apPtr.size){apDrag=null;apPinch=null;ctl.enabled=true}}
+ if(tap){const p=pickPart(e);
+  if(p==="art"){if(!apSel){partSelect(null);apSelect(true)}}else{if(apSel)apSelect(false);partSelect(p,e.clientX,e.clientY)}}apTap=null};
+cv.addEventListener("pointerup",apEnd,true);cv.addEventListener("pointercancel",apEnd,true);
+cv.addEventListener("wheel",e=>{if(!apSel||!apUV(e))return;e.preventDefault();e.stopImmediatePropagation();AP.s=apClamp(AP.s+(e.deltaY<0?4:-4),40,160);apPush()},{capture:true,passive:false});
+$("#arttool").addEventListener("click",e=>{const a=e.target.dataset&&e.target.dataset.a;if(!a)return;
+ if(selPart){if(a==="done")partSelect(null);else if(a==="reset"&&PP[selPart]){PP[selPart]=[...PP0[selPart]];partMove(selPart)}return}
+ if(a==="done")apSelect(false);else if(a==="reset"){AP.x=0;AP.y=0;AP.s=100;apPush()}else{AP.s=apClamp(AP.s+(a==="plus"?5:-5),40,160);apPush()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(selPart)partSelect(null);else if(apSel)apSelect(false)}});
+["#sample","#guide","#white"].forEach(s=>$(s).addEventListener("change",redraw));
+
+const VIEWS={iso:[175,165,230],top:[-1,330,0],jack:[230,30,0],left:[0,30,300]};
+function view(v){const [x,y,z]=VIEWS[v];cam.position.set(x,y+10,z);ctl.target.set(0,4,0);ctl.update()}
+document.querySelectorAll("[data-v]").forEach(b=>b.addEventListener("click",()=>view(b.dataset.v)));
+
+let got=0;
+async function add(url,mat){
+ try{const r=await fetch(url);if(!r.ok)throw 0;const d=await r.json();
+  let g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(d.p,3));g.setIndex(d.i);
+  g=g.toNonIndexed();g.computeVertexNormals();boxUV(g,24);box.add(new THREE.Mesh(g,mat));
+  if(++got===2)$("#load").hidden=true;
+ }catch(e){$("#load").textContent="3D 모델을 불러오지 못했어요"}
+}
+add("case.json",caseMat);add("lid.json",lidMat);
+box.position.y=-H/2;
+
+function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(size);ro.observe(cv);
+let saved=null;try{saved=localStorage.getItem("p125b")}catch(e){}
+$("#knobs").innerHTML=KGROUPS.map(([gk,gt,ids])=>`<details class="kgrp" data-g="${gk}"><summary>${(pid=>pid?`<img src="photo_${KNOBS.find(K=>K.id===pid).photo||pid}.jpg" alt="" width="44" height="44" loading="lazy">`:`<i class="kdot" style="background:${KNOBS.find(K=>K.id===ids[0]).cols[0][2]}"></i>`)(ids.find(i=>!KNOBS.find(K=>K.id===i).nophoto))}<b>${gt}</b><small>${ids.length}종</small></summary>`+ids.map(i=>KNOBS.find(K=>K.id===i)).map(K=>`<section class="fgrp"><h3>${K.name} <small>${K.d}×${K.h}mm · $${K.price.toFixed(2)}</small></h3><div class="lbl">색 고르기 (누르면 바뀜)</div><div class="chips">${K.cols.map(c=>`<button class="chip kchip" data-k="${K.id}" data-sku="${c[1]}" title="${K.name} ${c[0]} · ${c[1]} · $${(c[3]||K.price).toFixed(2)}" aria-label="${K.name} ${c[0]}" style="background:${c[2]}${c[4]?`;background-image:linear-gradient(90deg,transparent 42%,${c[4]} 42% 58%,transparent 58%)`:""}${c[5]?`;background-image:radial-gradient(circle,${c[5]} 0 42%,transparent 44%)`:K.metal?";background-image:linear-gradient(135deg,rgba(255,255,255,.5),rgba(255,255,255,0) 45%,rgba(0,0,0,.2))":""}"></button>`).join("")}</div>${K.nophoto?"":`<div class="real"><div class="lbl">실물 사진 (참고)</div><div class="pgrid"><figure><img src="photo_${K.photo||K.id}.jpg" alt="${K.name} 상품 사진" width="128" height="128" loading="lazy"></figure></div></div>`}</section>`).join("")+"</details>").join("");
+// 실행 취소: 고른 것(케이스·노브·LED·베젤)과 옮긴 것(부품 자리·그림 자리/크기)을 한 단계씩 되돌린다. 조작이 끝날 때마다 상태를 견줘 달라졌으면 쌓는다.
+const hist=[];const snap=()=>JSON.stringify({PP,AP:{x:AP.x,y:AP.y,s:AP.s},cs:cur[1],kn:knobSel.c[1],led:ledSel[0][0],bez:bezSel.id});
+function histCommit(){const n=snap();if(!hist.length||hist[hist.length-1]!==n){hist.push(n);if(hist.length>60)hist.shift()}$("#undo").disabled=hist.length<2;try{showSummary()}catch(_){}}
+function histUndo(){if(hist.length<2)return;hist.pop();applyState(JSON.parse(hist[hist.length-1]));
+ $("#undo").disabled=hist.length<2;setTimeout(()=>{try{showSummary()}catch(_){}},300)}
+function applyState(o){
+ for(const k in o.PP)if(PP[k]&&Array.isArray(o.PP[k])&&o.PP[k].length===2)if(PP[k][0]!==o.PP[k][0]||PP[k][1]!==o.PP[k][1]){PP[k]=o.PP[k];partMove(k)}
+ if(o.AP&&(AP.x!==o.AP.x||AP.y!==o.AP.y||AP.s!==o.AP.s)){AP.x=o.AP.x;AP.y=o.AP.y;AP.s=o.AP.s;apPush()}
+ if(cur[1]!==o.cs){const c=ALL.find(q=>q[1]===o.cs);if(c)pick(c)}
+ if(knobSel.c[1]!==o.kn){const K=KNOBS.find(k=>k.cols.some(c=>c[1]===o.kn));if(K){knobSel={k:K,c:K.cols.find(c=>c[1]===o.kn)};buildKnobs()}}
+ if(ledSel[0][0]!==o.led){const c=LEDC.find(q=>q[0]===o.led);if(c)setLed(0,c)}
+ if(bezSel.id!==o.bez){const B=BEZ.find(q=>q.id===o.bez);if(B)setBez(B)}}
+let histT=0;const histSoon=()=>{clearTimeout(histT);histT=setTimeout(histCommit,250)};
+document.addEventListener("pointerdown",()=>{if(!hist.length)histCommit()},true);
+for(const t of ["pointerup","click","change","wheel"])document.addEventListener(t,e=>{if(!e.target.closest||!e.target.closest("#undo"))histSoon()},true);
+$("#undo").addEventListener("click",histUndo);
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==="z"){e.preventDefault();histUndo()}});
+$("#knobs").addEventListener("click",e=>{const b=e.target.closest(".kchip");if(!b)return;const K=KNOBS.find(k=>k.id===b.dataset.k);knobSel={k:K,c:K.cols.find(c=>c[1]===b.dataset.sku)};buildKnobs()});
+$("#bezlist").innerHTML=BEZ.map(B=>`<button type="button" class="file bchip" data-id="${B.id}" style="display:flex;align-items:center;gap:10px;text-align:left"><i style="width:18px;height:18px;border-radius:50%;flex:none;border:1px solid var(--line);background:${B.sw}"></i><span>${B.name}<small style="display:block;opacity:.65">${B.sku?`${B.sku} · $${B.price.toFixed(2)} · `:""}${BEZT.hole} ${B.hole}mm</small></span></button>`).join("");
+$("#bezlist").addEventListener("click",e=>{const b=e.target.closest(".bchip");if(b)setBez(BEZ.find(B=>B.id===b.dataset.id))});
+{let bs=null;try{bs=localStorage.getItem("p125bez")}catch(e){}setBez(BEZ.find(B=>B.id===bs)||BEZ[0]);}
+document.querySelectorAll(".ledchips").forEach(el=>{const i=+el.dataset.i;
+ el.innerHTML=LEDC.map(c=>`<button class="chip lchip" data-n="${c[0]}" title="${c[0]}" aria-label="${c[0]}" style="background:${c[1]}"></button>`).join("");
+ el.addEventListener("click",e=>{const b=e.target.closest(".lchip");if(b)setLed(i,LEDC.find(c=>c[0]===b.dataset.n))});
+ let ls=null;try{ls=localStorage.getItem("p125led"+i)}catch(e){}setLed(i,LEDC.find(c=>c[0]===ls)||LEDC[0]);});
+{let ks=null;try{ks=localStorage.getItem("p125knob")}catch(e){}for(const K of KNOBS)for(const c of K.cols)if(c[1]===ks)knobSel={k:K,c};}
+buildKnobs();
+pick(ALL.find(c=>c[1]===saved)||cur);view("iso");size();
+(function loop(){ctl.update();aimLights();markShadow();R.render(S,cam);requestAnimationFrame(loop)})();
+
+// 상품 사진이 없는 곳(공개 사이트에는 남의 사진을 올리지 않음)에서는 사진 칸을 숨긴다
+document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&/(photo_|tayda_)[^/]*\.jpg/.test(t.src)){const r=t.closest(".real");if(r)r.remove();else t.style.display="none"}},true);
+// ---- 결정 사항: 지금 고른 것을 글자와 PDF로 (PDF 내려받기는 downloads 기능이 있는 화면에서만)
+const SUMT={title:"Beppu Wah 결정 사항",pedal:"페달",cas:"케이스 색",knob:"노브",ledL:"LED (위쪽 가운데, 켜짐 표시)",art:"올린 그림",none:"없음",each:"2개",date:"날짜",artpos:"그림 옮김",apx:"오른쪽",apy:"위(잭 쪽)",aps:"크기",
+ saved:"PDF를 저장했어요.",declined:"저장을 취소했어요.",nodl:"이 화면에서는 PDF 내려받기가 막혀 있어요. 아래 그림을 길게 눌러(또는 오른쪽 클릭) 저장하거나 화면을 캡처해 주세요. 글자로 복사도 돼요.",fail:"PDF를 만들지 못했어요.",copied:"복사했어요.",nocopy:"복사하지 못했어요. 위 글자를 직접 선택해 복사해 주세요.",file:"beppu-wah-결정사항.pdf",note:"화면 색은 근사치예요. 구멍 자리는 임시 배치예요."};
+function summaryRows(){const K=knobSel.k,c=knobSel.c,kp=(c[3]||K.price).toFixed(2);
+ const arts=[...document.querySelectorAll("#pdfmsg")].filter(e=>!e.hidden).map(e=>e.textContent.trim()).filter(Boolean);
+ return [[SUMT.pedal,"Beppu Wah · 125B · SENS / PEAK"],
+  [SUMT.cas,`${cur[0]} · ${cur[1]} · $${cur[2].toFixed(2)} · ${FIN_KO[cur[4]]||cur[4]}`,cur[3]],
+  [SUMT.knob,`${K.name} ${c[0]} · ${c[1]} · $${kp} · ${K.d}×${K.h}mm · ${SUMT.each}`,c[2]],
+  [SUMT.ledL,ledSel[0][0],ledSel[0][1]],[BEZT.row,`${bezSel.name}${bezSel.sku?` · ${bezSel.sku} · $${bezSel.price.toFixed(2)}`:""} · ${BEZT.hole} ${bezSel.hole}mm`],
+  [SUMT.art,arts.length?arts.join(" / "):SUMT.none],
+  ...(netSrc?[[SUMT.artpos,`${SUMT.apx} ${AP.x>0?"+":""}${AP.x} mm · ${SUMT.apy} ${AP.y>0?"+":""}${AP.y} mm · ${SUMT.aps} ${AP.s} %`]]:[]),
+  ...(Object.keys(PP).some(k=>PP[k][0]!==PP0[k][0]||PP[k][1]!==PP0[k][1])?[[PPOS,Object.keys(PP).filter(k=>PP[k][0]!==PP0[k][0]||PP[k][1]!==PP0[k][1]).map(k=>`${PNAME[k]} ${PP[k][0]}, ${PP[k][1]}`).join(" · ")]]:[]),
+  ...(ledWire()?[[LEDT.row,LEDT.wire]]:[]),
+  [SUMT.date,new Date().toLocaleDateString()]];}
+// 결정 사항 글 읽기: "글자로 복사"로 받은 글(한국어판·일본어판 어느 쪽이든)을 줄마다 읽어 고른 것·옮긴 것을 되돌린다. 올린 그림 파일 자체는 글에 없다
+const RD={"lab": {"cas": ["\ucf00\uc774\uc2a4 \uc0c9", "\u30b1\u30fc\u30b9\u306e\u8272"], "knob": ["\ub178\ube0c", "\u30ce\u30d6"], "led": ["LED (\uc704\ucabd \uac00\uc6b4\ub370, \ucf1c\uc9d0 \ud45c\uc2dc)", "LED\uff08\u4e0a\u90e8\u4e2d\u592e\u3001ON\u8868\u793a\uff09"], "art": ["\uc62c\ub9b0 \uadf8\ub9bc", "\u30a2\u30c3\u30d7\u30ed\u30fc\u30c9\u3057\u305f\u30a4\u30e9\u30b9\u30c8"], "artpos": ["\uadf8\ub9bc \uc62e\uae40", "\u30a4\u30e9\u30b9\u30c8\u306e\u79fb\u52d5"], "bez": ["LED \ubca0\uc824", "LED\u30d9\u30bc\u30eb"], "pp": ["\ubd80\ud488 \uc790\ub9ac (\uc717\uba74 \uac00\uc6b4\ub370\uc5d0\uc11c \uc624\ub978\ucabd, \uc704 mm)", "\u90e8\u54c1\u306e\u4f4d\u7f6e\uff08\u4e0a\u9762\u4e2d\u592e\u304b\u3089\u53f3\u30fb\u4e0a mm\uff09"]}, "none": ["\uc5c6\uc74c", "\u306a\u3057"], "led": [["\ube68\uac15", "\uc8fc\ud669", "\ub178\ub791", "\ucd08\ub85d", "\ud30c\ub791", "\ud770\uc0c9"], ["\u8d64", "\u30aa\u30ec\u30f3\u30b8", "\u9ec4", "\u7dd1", "\u9752", "\u767d"]], "bez": [["\ud06c\ub86c \uae08\uc18d \ud640\ub354 5mm (\ub3c4\uba74 \uce58\uc218)", "\ud06c\ub86c \uae08\uc18d \ud640\ub354 3mm (\ub3c4\uba74 \uce58\uc218)", "\ud06c\ub86c \uae08\uc18d \ubca0\uc824 5mm", "\uae08\uc0c9 \uae08\uc18d \ubca0\uc824 5mm", "\ud50c\ub77c\uc2a4\ud2f1 \ubca0\uc824 5mm (\ud06c\ub86c\uc0c9 \ub3c4\uae08)", "\ud06c\ub86c \uae08\uc18d \ubca0\uc824 3mm (\uc791\uc740 LED)", "\ubca0\uc824 \uc5c6\uc74c (5mm LED\ub9cc)"], ["\u30af\u30ed\u30fc\u30e0\u91d1\u5c5e\u30db\u30eb\u30c0\u30fc 5mm\uff08\u56f3\u9762\u5bf8\u6cd5\uff09", "\u30af\u30ed\u30fc\u30e0\u91d1\u5c5e\u30db\u30eb\u30c0\u30fc 3mm\uff08\u56f3\u9762\u5bf8\u6cd5\uff09", "\u30af\u30ed\u30fc\u30e0\u91d1\u5c5e\u30d9\u30bc\u30eb 5mm", "\u30b4\u30fc\u30eb\u30c9\u91d1\u5c5e\u30d9\u30bc\u30eb 5mm", "\u6a39\u8102\u30d9\u30bc\u30eb 5mm\uff08\u30af\u30ed\u30fc\u30e0\u3081\u3063\u304d\u98a8\uff09", "\u30af\u30ed\u30fc\u30e0\u91d1\u5c5e\u30d9\u30bc\u30eb 3mm\uff08\u5c0f\u3055\u3044LED\uff09", "\u30d9\u30bc\u30eb\u306a\u3057\uff085mm LED\u306e\u307f\uff09"]], "sian": [["\uc2dc\uc548 1 (\uc785)", "\uc2dc\uc548 2 (\uae40)"], ["\u68481\uff08\u53e3\uff09", "\u68482\uff08\u6e6f\u6c17\uff09"]], "part": {"k0": ["\uc67c\ucabd \ub178\ube0c", "\u5de6\u306e\u30ce\u30d6"], "k1": ["\uc624\ub978\ucabd \ub178\ube0c", "\u53f3\u306e\u30ce\u30d6"], "led": ["LED", "LED"], "sw": ["\ud48b\uc2a4\uc704\uce58", "\u30d5\u30c3\u30c8\u30b9\u30a4\u30c3\u30c1"]}},PASTET={ok:"적용했어요.",bad:"읽을 수 있는 결정 사항이 없어요. \"글자로 복사\"로 받은 글을 그대로 붙여넣어 주세요.",up:"적용했어요. 올린 그림 파일은 글에 담기지 않아요. 그림을 다시 올려 주세요."};
+function readSummary(t){const o=JSON.parse(snap());let hit=0,art,apHit=0;o.PP=JSON.parse(JSON.stringify(PP0));const num=v=>(v.match(/[-+]?\d+(?:\.\d+)?/g)||[]).map(Number),sku=v=>(v.match(/A-\d+/)||[])[0];
+ for(const line of String(t).split(/\r?\n/)){const i=line.search(/[:：] /);if(i<0)continue;const L=line.slice(0,i).trim(),v=line.slice(i+2).trim(),is=f=>RD.lab[f].includes(L);
+  if(is("cas")){const c=ALL.find(q=>q[1]===sku(v))||ALL.find(q=>v.startsWith(q[0]+" "));if(c){o.cs=c[1];hit++}}
+  else if(is("knob")){const k=sku(v);if(k&&KNOBS.some(K=>K.cols.some(c=>c[1]===k))){o.kn=k;hit++}}
+  else if(is("led")){for(const n of RD.led){const j=n.indexOf(v);if(j>=0){o.led=LEDC[j][0];hit++}}}
+  else if(is("bez")){const k=sku(v);let B=k&&BEZ.find(b=>b.sku===k);if(!B)for(const n of RD.bez){const j=n.findIndex(x=>v.startsWith(x));if(j>=0)B=BEZ[j]}if(B){o.bez=B.id;hit++}}
+  else if(is("art")){art="up";if(RD.none.includes(v))art=-1;else for(const n of RD.sian){const j=n.findIndex(x=>v.includes(x));if(j>=0)art=j}hit++}
+  else if(is("artpos")){const n=num(v);if(n.length>=3){o.AP={x:n[0],y:n[1],s:n[2]};apHit=1;hit++}}
+  else if(is("pp")){for(const seg of v.split(" · "))for(const k in RD.part)for(const n of RD.part[k])if(seg.startsWith(n+" ")){const p=num(seg.slice(n.length));if(p.length>=2){o.PP[k]=[p[0],p[1]];hit++}}}}
+ if(!hit)return null;if(art===undefined)art=artSel;if(!apHit)o.AP={x:0,y:0,s:100};return {o,art}}
+function applyPasted(t){const r=readSummary(t);if(!r)return null;const {o,art}=r,rest=()=>{applyState(o);histCommit();setTimeout(showSummary,300)};
+ if((art===-1||art===0||art===1)&&art!==artSel)loadSian(art,rest);else rest();return art==="up"?"up":"ok"}
+$("#applybtn").addEventListener("click",()=>{const r=applyPasted($("#pastebox").value);sumMsg(r?PASTET[r]:PASTET.bad)});
+function summaryText(){return SUMT.title+"\n"+summaryRows().map(r=>`${r[0]}: ${r[1]}`).join("\n")}
+function showSummary(){$("#sumbox").textContent=summaryRows().map(r=>`${r[0]}: ${r[1]}`).join("\n")}
+function sumMsg(t){const m=$("#summsg");m.hidden=false;m.textContent=t}
+document.addEventListener("click",()=>setTimeout(showSummary,60));document.addEventListener("change",()=>setTimeout(showSummary,400));setTimeout(showSummary,800);
+function summaryCanvas(){const W=1240,Hh=1754,c=document.createElement("canvas");c.width=W;c.height=Hh;const x=c.getContext("2d");
+ const FF=getComputedStyle(document.body).fontFamily;x.fillStyle="#fff";x.fillRect(0,0,W,Hh);x.fillStyle="#15171a";x.textBaseline="top";
+ x.font=`700 54px ${FF}`;x.fillText(SUMT.title,80,80);
+ R.render(S,cam);const iw=1080,ih=Math.round(iw*cv.height/cv.width),ih2=Math.min(ih,600),sw=cv.width,sh=cv.height*ih2/ih;
+ x.fillStyle="#eceef0";x.fillRect(80,180,iw,ih2);x.drawImage(cv,0,(cv.height-sh)/2,sw,sh,80,180,iw,ih2);
+ let y=180+ih2+60;
+ for(const [k,v,col] of summaryRows()){x.fillStyle="#6a6f76";x.font=`600 26px ${FF}`;x.fillText(k,80,y);
+  let tx=80;if(col){x.fillStyle=col;x.strokeStyle="#9aa0a6";x.lineWidth=2;x.beginPath();x.arc(100,y+62,18,0,7);x.fill();x.stroke();tx=136}
+  x.fillStyle="#15171a";x.font=`600 34px ${FF}`;
+  let line="",yy=y+40;for(const ch of [...v]){if(x.measureText(line+ch).width>W-80-tx){x.fillText(line,tx,yy);line="";yy+=46}line+=ch}x.fillText(line,tx,yy);
+  y=yy+64}
+ x.fillStyle="#6a6f76";x.font=`400 24px ${FF}`;x.fillText(SUMT.note,80,Hh-90);return c}
+$("#pdfbtn").addEventListener("click",async()=>{showSummary();
+ try{const c=summaryCanvas();const {jsPDF}=window.jspdf;const d=new jsPDF({unit:"mm",format:"a4"});d.addImage(c.toDataURL("image/jpeg",.9),"JPEG",0,0,210,297);
+  const blob=d.output("blob");
+  if(!window.claude){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=SUMT.file;a.click();sumMsg(SUMT.saved);return}   // 게시 화면 밖(로컬 확인용)
+  const showImg=()=>{const im=$("#sumimg");im.src=c.toDataURL("image/jpeg",.9);im.alt=SUMT.title;im.hidden=false;sumMsg(SUMT.nodl)};   // 내려받기가 막힌 화면(링크로 들어온 외부 방문자): 같은 내용을 그림으로 보여 준다
+  const dl=await claude.use("downloads");if(!dl){showImg();return}
+  try{await dl.save({filename:SUMT.file,data:blob});sumMsg(SUMT.saved)}catch(e){if(e&&e.code==="declined")sumMsg(SUMT.declined);else showImg()}
+ }catch(e){sumMsg(SUMT.fail)}});
+$("#copybtn").addEventListener("click",async()=>{showSummary();try{await navigator.clipboard.writeText(summaryText());sumMsg(SUMT.copied)}catch(e){sumMsg(SUMT.nocopy)}});
+}
+</script>
