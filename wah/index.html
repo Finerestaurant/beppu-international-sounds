@@ -385,7 +385,7 @@ function buildLed(){if(ledGroup)box.remove(ledGroup);const g=new THREE.Group(),B
  const S=B.shape;
  const la=B.la||0,dome=()=>{ledDome(g,lr,h+la-lr);ledBody(g,lr,0,h+la-lr)};   // la: LED 꼭대기가 테 윗면보다 몇 mm 위(음수 = 안쪽 아래)
  if(S==="cup"){const m=bezMat(B),mo=B.mouth,w=.35,bd=Math.min(B.band||0,h-.3);   // 컵: 띠 거의 없는 원뿔대(또는 통), 넓은 입구 mo, 얇은 벽. LED는 입구 안쪽 아래
-  const ro=bd>=h-.3?R-.3:mo+w,fl=Math.max(h*.25,h+la-lr-.2);lathe(g,[[ri,0],[R,0],[R,bd],[ro,h],[mo,h],[mo,fl],[ri,fl],[ri,0]],m);dome()}   // 안쪽은 입구 지름 그대로 곧게 내려간 깊은 구멍(실물 사진), 바닥은 LED 밑 높이
+  const ro=bd>=h-.3?R-.3:mo+w,fl=Math.max(.3,h+la-lr);lathe(g,[[ri,0],[R,0],[R,bd],[ro,h],[mo,h],[ri,fl],[ri,0]],m);dome()}   // 안쪽은 입구에서 LED 지름까지 좁아지는 깔때기, LED 돔이 바닥을 꽉 채움 (Catalinbread 컵 베젤 사진)
  else if(S==="hump"){const m=bezMat(B),tr=Math.max(B.top,ri+.2);lathe(g,[[ri,0],[R,0],[R,B.band],[tr,h],[ri,h],[ri,0]],m);dome()}   // 볼록형·MLH: 아래 원통 띠 + 곧은 원뿔, 꼭대기 좁은 링 (사진·도면 측정)
  else if(S==="flat"){const m=bezMat(B),mo=B.mouth;lathe(g,[[mo,0],[R,0],[R,h-.3],[R-.3,h],[mo,h],[mo,0]],m);dome()}   // 곧은 원통, 앞 모서리만 모따기
  else if(S==="clip"){const m=bezMat(B);lathe(g,[[lr+.05,0],[R,0],[R,h],[lr+.05,h],[lr+.05,0]],m);ledBody(g,lr,0,h+.06);ledDome(g,lr,h+.06)}   // 직각 테, LED 돔이 테 앞면에서 시작 (VCC 조립 그림)
